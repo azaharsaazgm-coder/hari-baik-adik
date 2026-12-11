@@ -1096,7 +1096,7 @@ function book(){app.innerHTML=`<section class="start" style="max-width:960px"><h
 ${SERIES.filter(x=>x.sc&&!x.demo).map((x,si)=>`<h3 style="margin:18px 0 0">Siri ${si+1}: ${esc(x.n)}</h3><div class="book">${x.sc.map((b,j)=>b.v.map((v,m)=>S.stk[sid(si,j,m)]?`<div>${esc(v.st)}<br><span style="font-weight:600">${esc(b.h)}</span></div>`:`<div class="low">?<br><span style="font-weight:600">${esc(b.h)}</span></div>`).join('')).join('')}</div>`).join('')}
 <div class="row"><button class="btn" id="back">Kembali ke bilik</button></div></section>`;document.getElementById('back').onclick=()=>home()}
 // ---------- versi penuh, pintu ibu bapa, salinan kemajuan
-const CFG={harga:'RM19.90',beli:'https://limadigitalventures.bcl.my/form/hari-baik-adik',api:'',pwa:true,privasi:'privasi.html',lapor:'',suara:'suara/'}; // beli: letak pautan halaman bayaran (contohnya ToyyibPay) di sini
+const CFG={harga:'RM19.90',beli:'https://limadigitalventures.bcl.my/form/hari-baik-adik',api:'',pwa:true,privasi:'privasi.html',lapor:'https://script.google.com/macros/s/AKfycbzFpQcHG25XQy0rvnK8zkz7X6N6CiKEssiMat6xfERHi92O2igyh1m2KvkTIKgmpYLS/exec',suara:'suara/'}; // beli: letak pautan halaman bayaran (contohnya ToyyibPay) di sini
 const KA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',KSALT='hba-2026-adab';
 function fnv(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
 const kodBersih=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^HBA/,'');
