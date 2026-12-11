@@ -11,7 +11,10 @@ const kunci = t => t.toLowerCase().replace(/[\s"'“”‘’]+/g, ' ').replace(
 const fnv = t => { let h = 0x811c9dc5; for (const ch of t) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16).padStart(8, '0') };
 const map = new Map();
 const tambah = t => { for (const seg of pecah(t)) { const k = kunci(seg); if (k && !map.has(fnv(k))) map.set(fnv(k), seg) } };
-['A.', 'B.', 'C.', 'Betul!', 'Jom cuba lagi!', 'Selamat kembali, Adik! Jom kita teruskan hari yang baik.'].forEach(tambah);
+['A.', 'B.', 'C.', 'Betul!', 'Jom cuba lagi!', 'Selamat kembali, Adik! Jom kita teruskan hari yang baik.',
+ 'Hai Adik! Sedia untuk hari yang baik?',
+ 'Hai Adik! Saya Kak Nur. Jom ikut pengembaraan kecil: bangun pagi, sarapan, melintas jalan, beraya di rumah Mei Ling, dan... ada sesuatu yang berlaku di kampung Atuk! Setiap pilihan yang baik, dapat bintang dan pelekat.',
+ 'Masa bermain hari ini sudah habis, Adik. Jom rehatkan mata, minum air dan bermain di luar. Jumpa esok ya!'].forEach(tambah);
 for (const sr of D.SERIES) for (const bb of sr.sc) for (const v of bb.v) {
   tambah(v.q + '.'); tambah(v.ok);
   if (v.c) for (const c of v.c) { tambah(c[0] + '.'); if (c[2]) tambah(c[2]) }
