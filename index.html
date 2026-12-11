@@ -155,7 +155,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .nilai{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}.nilai th,.nilai td{text-align:left;padding:6px 8px;border-bottom:1px solid #d8dce6;vertical-align:top}
 .mbox .nur{margin:0 0 10px}
 @media(max-width:520px){.cliff{grid-template-columns:1fr}}
-.nosuara .say,.nosuara [data-say],.nosuara #tRead{display:none!important}</style>
+.nosuara:not(.adasuara) .say,.nosuara:not(.adasuara) [data-say],.nosuara:not(.adasuara) #tRead{display:none!important}</style>
 </head>
 <body>
 <div id="bgart"></div>
@@ -986,7 +986,18 @@ ${[[70,0],[260,1],[520,0],[790,1],[1010,0],[1150,1]].map(([x,t],j)=>t?`<g transf
 <path d="M0 700 Q200 650 420 690 T820 680 T1200 670 V800 H0Z" fill="${night?'#1a2147':'#7cc46b'}"/></svg>`}
 const nurSvg=`<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#ffd6e0"/><path d="M10 30 Q10 8 28 8 Q46 8 46 30 L48 50 Q28 58 8 50Z" fill="#c2185b"/><circle cx="28" cy="28" r="13" fill="#f1c7a0"/><circle cx="23" cy="27" r="1.8" fill="#1d2440"/><circle cx="33" cy="27" r="1.8" fill="#1d2440"/><path d="M23 33 Q28 37 33 33" stroke="#1d2440" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
 const spk=`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
-function speak(text){try{const sy=window.speechSynthesis;if(!sy)return;sy.cancel();const u=new SpeechSynthesisUtterance(text);const v=sy.getVoices();u.voice=v.find(x=>/^ms/i.test(x.lang))||v.find(x=>/^id/i.test(x.lang))||null;if(!u.voice)return;u.lang=u.voice?u.voice.lang:'ms-MY';u.rate=.9;sy.speak(u)}catch(e){}}
+const pecahAyat=t=>String(t).replace(/([?!])\.(\s|$)/g,'$1$2').split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
+const kunciAyat=t=>t.toLowerCase().replace(/[\s"'“”‘’]+/g,' ').replace(/[\s.!?,:;]+$/,'').trim();
+const fnvA=t=>{let h=0x811c9dc5;for(const ch of t){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+let SUARA=null,sTok=0,sAud=null;
+function suaraMs(){const sy=window.speechSynthesis;if(!sy)return null;const v=sy.getVoices();return v.find(x=>/^ms/i.test(x.lang))||v.find(x=>/^id/i.test(x.lang))||null}
+function sebutTTS(text,done){try{const sy=window.speechSynthesis,vo=suaraMs();if(!sy||!vo){done&&done();return}const u=new SpeechSynthesisUtterance(text);u.voice=vo;u.lang=vo.lang;u.rate=.9;u.onend=u.onerror=()=>done&&done();sy.speak(u)}catch(e){done&&done()}}
+function senyap(){sTok++;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(sAud){try{sAud.pause()}catch(e){}sAud=null}}
+function speak(text){senyap();const tok=sTok;
+if(!SUARA){sebutTTS(text);return}
+const nama=(typeof S!=='undefined'&&S&&S.who)||'';
+const q=pecahAyat(text).map(seg=>{const k=nama&&nama!=='Adik'?seg.split(nama).join('Adik'):seg;const id=fnvA(kunciAyat(k));return SUARA.has(id)?{f:CFG.suara+id+'.mp3'}:{t:seg}});
+const next=()=>{if(tok!==sTok||!q.length)return;const x=q.shift();if(x.f){const a=new Audio(x.f);sAud=a;a.onended=next;a.onerror=next;a.play().catch(next)}else sebutTTS(x.t,next)};next()}
 const KEY='hariBaikAdik.v2';
 let DB={p:[],cur:-1,view:'profiles'};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.p))DB=d;else{const o=JSON.parse(localStorage.getItem('hariBaikAdik.v1')||'null');if(o&&o.who){DB.p.push({who:o.who,av:o.av??(o.who==='Aisyah'?2:0),life:0,stk:{},run:null});DB.cur=0;DB.view='home'}}}catch(e){}
@@ -1010,7 +1021,7 @@ function musTick(){const a=AC;if(!a||!SND().m)return;const t=a.currentTime+.05,b
 if(n>0)tone(NT(n),t,.5,.5,'sine',musG);if(musStep%4===0)tone(NT(BAS[Math.floor(musStep/4)%8]),t,1.6,.6,'triangle',musG);musStep++}
 function musSync(){if(SND().m&&AC){if(!musT)musT=setInterval(musTick,420)}else if(musT){clearInterval(musT);musT=null}}
 function ctlPaint(){const o=SND();[['tMus','m'],['tSfx','f'],['tRead','r']].forEach(([id,k])=>{const b=document.getElementById(id);if(b){b.classList.toggle('off',!o[k]);b.setAttribute('aria-pressed',o[k]?'true':'false')}})}
-[['tMus','m'],['tSfx','f'],['tRead','r']].forEach(([id,k])=>{const b=document.getElementById(id);if(b)b.onclick=()=>{const o=SND();o[k]=o[k]?0:1;save();ac();musSync();ctlPaint();if(k==='r'&&!o.r)try{speechSynthesis.cancel()}catch(e){}}});
+[['tMus','m'],['tSfx','f'],['tRead','r']].forEach(([id,k])=>{const b=document.getElementById(id);if(b)b.onclick=()=>{const o=SND();o[k]=o[k]?0:1;save();ac();musSync();ctlPaint();if(k==='r'&&!o.r)senyap()}});
 document.addEventListener('pointerdown',e=>{if(!AC){ac();musSync()}if(e.target.closest('button'))sfx('tap')},true);
 let lastRead='';
 
@@ -1074,7 +1085,7 @@ function book(){app.innerHTML=`<section class="start" style="max-width:960px"><h
 ${SERIES.filter(x=>x.sc&&!x.demo).map((x,si)=>`<h3 style="margin:18px 0 0">Siri ${si+1}: ${esc(x.n)}</h3><div class="book">${x.sc.map((b,j)=>b.v.map((v,m)=>S.stk[sid(si,j,m)]?`<div>${esc(v.st)}<br><span style="font-weight:600">${esc(b.h)}</span></div>`:`<div class="low">?<br><span style="font-weight:600">${esc(b.h)}</span></div>`).join('')).join('')}</div>`).join('')}
 <div class="row"><button class="btn" id="back">Kembali ke bilik</button></div></section>`;document.getElementById('back').onclick=()=>home()}
 // ---------- versi penuh, pintu ibu bapa, salinan kemajuan
-const CFG={harga:'RM19.90',beli:'https://limadigitalventures.bcl.my/form/hari-baik-adik',api:'',pwa:true,privasi:'privasi.html',lapor:''}; // beli: letak pautan halaman bayaran (contohnya ToyyibPay) di sini
+const CFG={harga:'RM19.90',beli:'https://limadigitalventures.bcl.my/form/hari-baik-adik',api:'',pwa:true,privasi:'privasi.html',lapor:'',suara:'suara/'}; // beli: letak pautan halaman bayaran (contohnya ToyyibPay) di sini
 const KA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',KSALT='hba-2026-adab';
 function fnv(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
 const kodBersih=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^HBA/,'');
@@ -1184,6 +1195,7 @@ const p={emel:DB.emel||'',guna:DB.emel?'':'pembeli',kod:DB.full.kod,peranti:devI
 R.emelOk=1;(DB.outbox=DB.outbox||[]).push(p);save();hantarBaris();return true}
 async function hantarBaris(){if(!CFG.lapor||!DB.outbox||!DB.outbox.length||!navigator.onLine)return;while(DB.outbox.length){try{await fetch(CFG.lapor,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(DB.outbox[0])});DB.outbox.shift();save()}catch(e){break}}}
 if(CFG.lapor){window.addEventListener('online',hantarBaris);setTimeout(hantarBaris,4000)}
+if(CFG.suara)fetch(CFG.suara+'ada.json').then(r=>r.ok?r.json():null).then(a=>{if(a&&a.length){SUARA=new Set(a);document.body.classList.add('adasuara')}}).catch(()=>{});
 (function(){const s=window.speechSynthesis;const sem=()=>{const ada=!!(s&&s.getVoices().some(x=>/^(ms|id)/i.test(x.lang)));document.body.classList.toggle('nosuara',!ada)};if(s){s.addEventListener?.('voiceschanged',sem);setTimeout(sem,300);setTimeout(sem,2000)}else document.body.classList.add('nosuara')})();
 (function(){try{const q=new URLSearchParams(location.search),k=q.get('kod');if(!k)return;q.delete('kod');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);if(penuh())return;setTimeout(()=>{if(document.getElementById('modal'))tutup();kedai();const i=document.getElementById('kod'),b=document.getElementById('aktif');if(i&&b){i.value=k;b.click()}},700)}catch(e){}})();
 
