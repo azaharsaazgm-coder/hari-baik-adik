@@ -1008,7 +1008,7 @@ const nama=(typeof S!=='undefined'&&S&&S.who)||'';const an=audioNama(nama);
 const q=[];pecahAyat(text).forEach(seg=>{const k=nama&&nama!=='Adik'?seg.split(nama).join('Adik'):seg;
 if(an&&SERP&&k.includes('Adik')){const bh=k.split('Adik').map(x=>x.trim());
 if(bh.every(x=>!/[a-z0-9]/i.test(x)||SERP.has(fnvA(kunciSerp(x))))){bh.forEach((x,i)=>{if(i)q.push({f:an});if(/[a-z0-9]/i.test(x))q.push({f:CFG.suara+'f/'+fnvA(kunciSerp(x))+'.mp3'})});return}}
-const id=fnvA(kunciAyat(k));q.push(SUARA.has(id)?{f:CFG.suara+id+'.mp3'}:{t:seg})});
+const id=fnvA(kunciAyat(k));if(SUARA.has(id))q.push({f:CFG.suara+id+'.mp3'})});
 const next=()=>{if(tok!==sTok||!q.length)return;const x=q.shift();if(x.f){const a=new Audio(x.f);sAud=a;a.onended=next;a.onerror=next;a.play().catch(next)}else sebutTTS(x.t,next)};next()}
 const KEY='hariBaikAdik.v2';
 let DB={p:[],cur:-1,view:'profiles'};
