@@ -993,10 +993,21 @@ let SUARA=null,sTok=0,sAud=null;
 function suaraMs(){const sy=window.speechSynthesis;if(!sy)return null;const v=sy.getVoices();return v.find(x=>/^ms/i.test(x.lang))||v.find(x=>/^id/i.test(x.lang))||null}
 function sebutTTS(text,done){try{const sy=window.speechSynthesis,vo=suaraMs();if(!sy||!vo){done&&done();return}const u=new SpeechSynthesisUtterance(text);u.voice=vo;u.lang=vo.lang;u.rate=.9;u.onend=u.onerror=()=>done&&done();sy.speak(u)}catch(e){done&&done()}}
 function senyap(){sTok++;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(sAud){try{sAud.pause()}catch(e){}sAud=null}}
+let SERP=null,TKEY='';const NAMAU={};
+const kunciSerp=f=>'f|'+f.toLowerCase().replace(/[\s"'“”‘’]+/g,' ').trim();
+const ckNama=n=>'hba.nama.'+fnvA(n.toLowerCase().trim());
+function audioNama(n){if(!n||n==='Adik')return null;const c=ckNama(n);if(NAMAU[c])return NAMAU[c];
+try{const v=localStorage.getItem(c);if(v){NAMAU[c]=v;return v}}catch(e){}
+if(TKEY&&!NAMAU[c+'_m']&&navigator.onLine!==false){NAMAU[c+'_m']=1;
+fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+encodeURIComponent(TKEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:{text:n},voice:{languageCode:'ms-MY',name:'ms-MY-Wavenet-A'},audioConfig:{audioEncoding:'MP3',speakingRate:.9,pitch:2,sampleRateHertz:24000}})}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.audioContent){const u='data:audio/mp3;base64,'+j.audioContent;NAMAU[c]=u;try{localStorage.setItem(c,u)}catch(e){}}else setTimeout(()=>{delete NAMAU[c+'_m']},60000)}).catch(()=>setTimeout(()=>{delete NAMAU[c+'_m']},60000))}
+return null}
 function speak(text){senyap();const tok=sTok;
 if(!SUARA){sebutTTS(text);return}
-const nama=(typeof S!=='undefined'&&S&&S.who)||'';
-const q=pecahAyat(text).map(seg=>{const k=nama&&nama!=='Adik'?seg.split(nama).join('Adik'):seg;const id=fnvA(kunciAyat(k));return SUARA.has(id)?{f:CFG.suara+id+'.mp3'}:{t:seg}});
+const nama=(typeof S!=='undefined'&&S&&S.who)||'';const an=audioNama(nama);
+const q=[];pecahAyat(text).forEach(seg=>{const k=nama&&nama!=='Adik'?seg.split(nama).join('Adik'):seg;
+if(an&&SERP&&k.includes('Adik')){const bh=k.split('Adik').map(x=>x.trim());
+if(bh.every(x=>!/[a-z0-9]/i.test(x)||SERP.has(fnvA(kunciSerp(x))))){bh.forEach((x,i)=>{if(i)q.push({f:an});if(/[a-z0-9]/i.test(x))q.push({f:CFG.suara+'f/'+fnvA(kunciSerp(x))+'.mp3'})});return}}
+const id=fnvA(kunciAyat(k));q.push(SUARA.has(id)?{f:CFG.suara+id+'.mp3'}:{t:seg})});
 const next=()=>{if(tok!==sTok||!q.length)return;const x=q.shift();if(x.f){const a=new Audio(x.f);sAud=a;a.onended=next;a.onerror=next;a.play().catch(next)}else sebutTTS(x.t,next)};next()}
 const KEY='hariBaikAdik.v2';
 let DB={p:[],cur:-1,view:'profiles'};
@@ -1195,6 +1206,7 @@ const p={emel:DB.emel||'',guna:DB.emel?'':'pembeli',kod:DB.full.kod,peranti:devI
 R.emelOk=1;(DB.outbox=DB.outbox||[]).push(p);save();hantarBaris();return true}
 async function hantarBaris(){if(!CFG.lapor||!DB.outbox||!DB.outbox.length||!navigator.onLine)return;while(DB.outbox.length){try{await fetch(CFG.lapor,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(DB.outbox[0])});DB.outbox.shift();save()}catch(e){break}}}
 if(CFG.lapor){window.addEventListener('online',hantarBaris);setTimeout(hantarBaris,4000)}
+if(CFG.suara){fetch(CFG.suara+'serpihan.json').then(r=>r.ok?r.json():null).then(a=>{if(a&&a.length)SERP=new Set(a)}).catch(()=>{});fetch(CFG.suara+'kunci.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.k){TKEY=j.k;setInterval(()=>{if(typeof S!=='undefined'&&S&&S.who)audioNama(S.who)},5000);if(typeof S!=='undefined'&&S&&S.who)audioNama(S.who)}}).catch(()=>{})}
 if(CFG.suara)fetch(CFG.suara+'ada.json').then(r=>r.ok?r.json():null).then(a=>{if(a&&a.length){SUARA=new Set(a);document.body.classList.add('adasuara')}}).catch(()=>{});
 (function(){const s=window.speechSynthesis;const sem=()=>{const ada=!!(s&&s.getVoices().some(x=>/^(ms|id)/i.test(x.lang)));document.body.classList.toggle('nosuara',!ada)};if(s){s.addEventListener?.('voiceschanged',sem);setTimeout(sem,300);setTimeout(sem,2000)}else document.body.classList.add('nosuara')})();
 (function(){try{const q=new URLSearchParams(location.search),k=q.get('kod');if(!k)return;q.delete('kod');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);if(penuh())return;setTimeout(()=>{if(document.getElementById('modal'))tutup();kedai();const i=document.getElementById('kod'),b=document.getElementById('aktif');if(i&&b){i.value=k;b.click()}},700)}catch(e){}})();
