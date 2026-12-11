@@ -996,7 +996,8 @@ function senyap(){sTok++;try{window.speechSynthesis&&speechSynthesis.cancel()}ca
 let SERP=null,TKEY='';const NAMAU={};
 const kunciSerp=f=>'f|'+f.toLowerCase().replace(/[\s"'“”‘’]+/g,' ').trim();
 const ckNama=n=>'hba.nama.'+fnvA(n.toLowerCase().trim());
-function audioNama(n){if(!n||n==='Adik')return null;const c=ckNama(n);if(NAMAU[c])return NAMAU[c];
+let NAMAEL=null;
+function audioNama(n){if(!n||n==='Adik')return null;if(NAMAEL){const k=fnvA(n.toLowerCase().trim());return NAMAEL.has(k)?CFG.suara+'n/'+k+'.mp3':null}const c=ckNama(n);if(NAMAU[c])return NAMAU[c];
 try{const v=localStorage.getItem(c);if(v){NAMAU[c]=v;return v}}catch(e){}
 if(TKEY&&!NAMAU[c+'_m']&&navigator.onLine!==false){NAMAU[c+'_m']=1;
 fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+encodeURIComponent(TKEY),{method:'POST',referrerPolicy:'no-referrer-when-downgrade',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:{text:n},voice:{languageCode:'ms-MY',name:'ms-MY-Wavenet-A'},audioConfig:{audioEncoding:'MP3',speakingRate:.9,pitch:2,sampleRateHertz:24000}})}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.audioContent){const u='data:audio/mp3;base64,'+j.audioContent;NAMAU[c]=u;try{localStorage.setItem(c,u)}catch(e){}}else setTimeout(()=>{delete NAMAU[c+'_m']},60000)}).catch(()=>setTimeout(()=>{delete NAMAU[c+'_m']},60000))}
@@ -1214,7 +1215,7 @@ const p={jenis:'lapor',r:DB.ref,kod:DB.full.kod,peranti:devId(),nama:S.who,siri:
 R.emelOk=1;(DB.outbox=DB.outbox||[]).push(p);save();hantarBaris();return true}
 async function hantarBaris(){if(!CFG.lapor||!DB.outbox||!DB.outbox.length||!navigator.onLine)return;while(DB.outbox.length){try{await fetch(CFG.lapor,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(DB.outbox[0])});DB.outbox.shift();save()}catch(e){break}}}
 if(CFG.lapor){window.addEventListener('online',hantarBaris);setTimeout(hantarBaris,4000)}
-if(CFG.suara){fetch(CFG.suara+'serpihan.json').then(r=>r.ok?r.json():null).then(a=>{if(a&&a.length)SERP=new Set(a)}).catch(()=>{});fetch(CFG.suara+'kunci.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.k){TKEY=j.k;setInterval(()=>{if(typeof S!=='undefined'&&S&&S.who)audioNama(S.who)},5000);if(typeof S!=='undefined'&&S&&S.who)audioNama(S.who)}}).catch(()=>{})}
+if(CFG.suara){fetch(CFG.suara+'nama.json').then(r=>r.ok?r.json():null).then(a=>{if(a&&a.length)NAMAEL=new Set(a)}).catch(()=>{});fetch(CFG.suara+'serpihan.json').then(r=>r.ok?r.json():null).then(a=>{if(a&&a.length)SERP=new Set(a)}).catch(()=>{});fetch(CFG.suara+'kunci.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.k){TKEY=j.k;setInterval(()=>{if(typeof S!=='undefined'&&S&&S.who)audioNama(S.who)},5000);if(typeof S!=='undefined'&&S&&S.who)audioNama(S.who)}}).catch(()=>{})}
 if(CFG.suara)fetch(CFG.suara+'ada.json').then(r=>r.ok?r.json():null).then(a=>{if(a&&a.length){SUARA=new Set(a);document.body.classList.add('adasuara')}}).catch(()=>{});
 (function(){const s=window.speechSynthesis;const sem=()=>{const ada=!!(s&&s.getVoices().some(x=>/^(ms|id)/i.test(x.lang)));document.body.classList.toggle('nosuara',!ada)};if(s){s.addEventListener?.('voiceschanged',sem);setTimeout(sem,300);setTimeout(sem,2000)}else document.body.classList.add('nosuara')})();
 function semakRef(){if(!DB.ref||!CFG.lapor||navigator.onLine===false)return;fetch(CFG.lapor+'?jenis=semak&r='+encodeURIComponent(DB.ref)).then(x=>x.json()).then(j=>{if(j&&j.ok){DB.emelP=j.emel;if(j.status==='henti')DB.emelMod='henti';save()}}).catch(()=>{})}
