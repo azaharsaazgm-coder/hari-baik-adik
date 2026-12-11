@@ -1124,7 +1124,7 @@ ${CFG.beli?`<div class="row"><a class="btn" href="${esc(CFG.beli)}" target="_bla
 <div class="row"><button class="btn alt" id="balik">Kembali</button></div></section>`;
 document.getElementById('balik').onclick=()=>go('home');const b=document.getElementById('aktif');
 if(b)b.onclick=async()=>{b.disabled=true;const m=document.getElementById('km');m.textContent='Menyemak...';if(await aktifkan(document.getElementById('kod').value,m)){sfx('end');m.textContent='';const ep=CFG.lapor&&DB.full.emelP;modal(`<h3>Terima kasih!</h3><p>Versi penuh sudah aktif. Semua 5 siri kini terbuka.</p>${ep?`<div class="ortu" style="margin-top:8px"><p style="margin:0 0 8px"><strong>Mahu terima laporan pencapaian anak melalui emel?</strong> Setiap kali anak tamat satu siri, laporan dihantar sendiri ke emel pembelian anda: <strong>${esc(DB.full.emelP)}</strong></p><div class="row" style="margin:0"><button class="btn" id="emya">Ya, hantar kepada saya</button><button class="btn alt" id="emlain">Guna emel lain</button></div></div>`:''}<div class="row"><button class="btn${ep?' alt':''}" id="mok">${ep?'Nanti':'Pergi ke bilik'}</button></div>`);
-document.getElementById('mok').onclick=()=>{tutup();go('home')};if(ep){document.getElementById('emya').onclick=()=>{DB.emelMod='pembeli';DB.emel=null;save();modal(`<h3>Siap!</h3><p>Laporan akan dihantar ke ${esc(DB.full.emelP)} setiap kali anak tamat satu siri. Anda boleh berhenti bila-bila masa di Ruang Ibu Bapa.</p><div class="row"><button class="btn" id="mok2">Pergi ke bilik</button></div>`);document.getElementById('mok2').onclick=()=>{tutup();go('home')}};document.getElementById('emlain').onclick=()=>{tutup();ibubapa()}}}b.disabled=false}}
+document.getElementById('mok').onclick=()=>{tutup();go('home');sapa()};if(ep){document.getElementById('emya').onclick=()=>{DB.emelMod='pembeli';DB.emel=null;save();modal(`<h3>Siap!</h3><p>Laporan akan dihantar ke ${esc(DB.full.emelP)} setiap kali anak tamat satu siri. Anda boleh berhenti bila-bila masa di Ruang Ibu Bapa.</p><div class="row"><button class="btn" id="mok2">Pergi ke bilik</button></div>`);document.getElementById('mok2').onclick=()=>{tutup();go('home');sapa()}};document.getElementById('emlain').onclick=()=>{tutup();ibubapa()}}}b.disabled=false}}
 const SALIN='HBA1:';
 function eksport(){return SALIN+btoa(unescape(encodeURIComponent(JSON.stringify({v:2,p:DB.p,full:DB.full||null,snd:DB.snd||null}))))}
 function bacaSalinan(t){t=String(t||'').trim();if(!t.startsWith(SALIN))throw 0;const d=JSON.parse(decodeURIComponent(escape(atob(t.slice(SALIN.length)))));if(!Array.isArray(d.p)||d.p.length>3)throw 0;return d}
@@ -1253,6 +1253,11 @@ app.innerHTML=`<section class="start pop"><h2>Syabas, ${esc(S.who)}! Hari yang b
 ${ortuMinit(CS(),R,SERIES[S.cs||0].n,hantarEmel(CS(),R,SERIES[S.cs||0].n,got.map(d=>d[1]).join(', ')))}
 <div class="row"><button class="btn" id="home">Pergi ke bilik</button></div></section>`;
 pasangWa(CS(),R,SERIES[S.cs||0].n);document.getElementById('home').onclick=()=>{S.runs[S.cs||0]=null;go('home')}}
+function sapa(){if(S.who&&SND().r)speak(`Selamat kembali, ${S.who}! Jom kita teruskan hari yang baik.`)}
+function skrinMula(){if(!S.who||!(SND().r||SND().m)||document.getElementById('modal')||(AC&&AC.state==='running'))return;
+modal(`<div class="nur happy">${nurSvg}<p><strong>Kak Nur</strong>Hai ${esc(S.who)}! Sedia untuk hari yang baik?</p></div><div class="row"><button class="btn" id="mulaMain" style="font-size:22px;padding:14px 34px">▶ Mula main</button></div>`);
+document.getElementById('mulaMain').onclick=()=>{tutup();ac();musSync();if(DB.view==='play'){lastRead='';play()}else sapa()}}
+setTimeout(skrinMula,1200);
 const boot=d=>{if(d&&Array.isArray(d.p))DB=d;render()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
 }
