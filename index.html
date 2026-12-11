@@ -1106,7 +1106,7 @@ function book(){app.innerHTML=`<section class="start" style="max-width:960px"><h
 ${SERIES.filter(x=>x.sc&&!x.demo).map((x,si)=>`<h3 style="margin:18px 0 0">Siri ${si+1}: ${esc(x.n)}</h3><div class="book">${x.sc.map((b,j)=>b.v.map((v,m)=>S.stk[sid(si,j,m)]?`<div>${esc(v.st)}<br><span style="font-weight:600">${esc(b.h)}</span></div>`:`<div class="low">?<br><span style="font-weight:600">${esc(b.h)}</span></div>`).join('')).join('')}</div>`).join('')}
 <div class="row"><button class="btn" id="back">Kembali ke bilik</button></div></section>`;document.getElementById('back').onclick=()=>home()}
 // ---------- versi penuh, pintu ibu bapa, salinan kemajuan
-const CFG={harga:'RM19.90',beli:'https://limadigitalventures.bcl.my/form/hari-baik-adik',api:'',pwa:true,privasi:'privasi.html',lapor:'https://script.google.com/macros/s/AKfycbzFpQcHG25XQy0rvnK8zkz7X6N6CiKEssiMat6xfERHi92O2igyh1m2KvkTIKgmpYLS/exec',suara:'suara/'}; // beli: letak pautan halaman bayaran (contohnya ToyyibPay) di sini
+const CFG={harga:Date.now()<Date.UTC(2026,11,31,16,0,0)?'RM19.90':'RM29.90',beli:'https://limadigitalventures.bcl.my/form/hari-baik-adik',api:'',pwa:true,privasi:'privasi.html',lapor:'https://script.google.com/macros/s/AKfycbzFpQcHG25XQy0rvnK8zkz7X6N6CiKEssiMat6xfERHi92O2igyh1m2KvkTIKgmpYLS/exec',suara:'suara/'}; // beli: letak pautan halaman bayaran (contohnya ToyyibPay) di sini
 const KA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',KSALT='hba-2026-adab';
 function fnv(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
 const kodBersih=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^HBA/,'');
@@ -1185,7 +1185,7 @@ ${penuh()?'':`<div class="ortu"><h3>Untuk ibu bapa: laporan ringkas</h3>
 <p><strong>${esc(S.who)} memilih jawapan baik pada cubaan pertama dalam ${first} daripada ${CS().length} babak.</strong> Nilai yang dilatih hari ini:</p>
 <ul class="faedah">${CS().map((b,j)=>`<li>${esc(b.nilai)} ${'★'.repeat(R.stars[j]||0)}</li>`).join('')}</ul>
 <p>Versi penuh ada <strong>5 siri, 60 babak, 180 situasi dan 180 pelekat</strong>, dengan laporan seperti ini di akhir setiap siri, yang boleh dihantar terus ke emel anda secara automatik. Setiap pusingan memberi situasi berbeza, jadi anak boleh ulang main.</p>
-<p style="font:800 26px 'Baloo 2',sans-serif;margin:6px 0">${esc(CFG.harga)} sekali bayar <span class="note" style="font:700 15px Nunito,sans-serif">kira-kira 33 sen satu babak · hingga 3 anak · tiada iklan · tiada langganan</span></p>
+<p style="font:800 26px 'Baloo 2',sans-serif;margin:6px 0">${esc(CFG.harga)} sekali bayar <span class="note" style="font:700 15px Nunito,sans-serif">kira-kira ${CFG.harga==='RM19.90'?33:50} sen satu babak · hingga 3 anak · tiada iklan · tiada langganan</span></p>
 <p><strong>Soalan untuk makan malam:</strong> tanya ${esc(S.who)}, "${esc(soalanMalam(CS(),R).q)}" Biar ${esc(S.who)} terangkan kenapa.</p>
 <div class="row"><button class="btn" id="lihat">Lihat versi penuh</button></div></div>`}
 <div class="row"><button class="btn${penuh()?'':' alt'}" id="home">Pergi ke bilik</button></div></section>`;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hari Baik Adik: Game Adab Harian untuk Anak 5 hingga 9 Tahun</title>
-<meta name="description" content="Tukar masa skrin anak jadi masa belajar adab. 5 siri, 60 babak, 180 situasi harian dalam Bahasa Melayu. Ringkasan pencapaian untuk ibu bapa. RM19.90 sekali bayar.">
+<meta name="description" content="Tukar masa skrin anak jadi masa belajar adab. 5 siri, 60 babak, 180 situasi harian dalam Bahasa Melayu. Ringkasan pencapaian untuk ibu bapa. RM19.90 sekali bayar (harga promosi hingga 31 Disember 2026).">
 <meta property="og:title" content="Hari Baik Adik: Game Adab Harian untuk Anak">
 <meta property="og:description" content="Anak belajar adab melalui pilihan harian: bangun tidur, ke sekolah, di kampung Atuk, bulan Ramadan, dan bersama jiran pelbagai kaum.">
 <meta property="og:image" content="img/l1.jpg">
@@ -56,6 +56,9 @@ h2{font-size:clamp(25px,3.6vw,34px);line-height:1.2;margin:0 0 10px;text-align:c
 .kotak{max-width:480px;margin:0 auto;background:#fff;border-radius:28px;padding:28px;text-align:center;box-shadow:0 12px 40px rgba(29,36,64,.12);border:3px solid var(--gelap)}
 .rm{font-size:54px;font-weight:900;line-height:1;margin:8px 0}
 .rm small{font-size:18px;font-weight:700;color:var(--lembut)}
+.promo{display:inline-block;background:#ff5a5f;color:#fff;font-weight:900;font-size:14px;padding:5px 12px;border-radius:999px;margin-top:10px}
+.asal{font-size:22px;color:var(--lembut);text-decoration:line-through;font-weight:800;margin-right:6px}
+.lepas{font-size:15px;font-weight:700;margin:6px 0 4px}
 .kotak ul{text-align:left;padding-left:0;list-style:none;margin:18px 0}
 .kotak li{padding:6px 0 6px 30px;position:relative}
 .kotak li:before{content:"✓";position:absolute;left:4px;color:var(--hijau);font-weight:900}
@@ -175,7 +178,7 @@ footer a{color:#fff}
   <h2>Mula dalam 3 langkah</h2>
   <ol class="langkah">
    <li><b>Cuba percuma.</b> Anak main "Jom Cuba! Pengembaraan Kecil", 5 babak pendek.</li>
-   <li><b>Beli versi penuh.</b> Bayar RM19.90 melalui FPX (Bayarcash). Pautan dan kod pengaktifan dihantar ke emel anda sejurus selepas bayaran.</li>
+   <li><b>Beli versi penuh.</b> Bayar <span class="hg">RM19.90</span> melalui FPX (Bayarcash). Pautan dan kod pengaktifan dihantar ke emel anda sejurus selepas bayaran.</li>
    <li><b>Aktifkan.</b> Tekan pautan dalam emel, atau masukkan kod dalam game. Semua 5 siri terbuka.</li>
   </ol>
   <p class="intro" style="margin-top:16px">Petua: selepas dibuka, tekan "Tambah ke Skrin Utama" supaya game muncul seperti aplikasi di telefon.</p>
@@ -187,8 +190,10 @@ footer a{color:#fff}
   <h2>Sekali bayar, guna selamanya</h2>
   <div class="kotak">
    <div><b>Hari Baik Adik: Versi Penuh</b></div>
-   <div class="rm">RM19.90 <small>sekali bayar</small></div>
-   <div class="kecil">Kira-kira 33 sen satu babak. Tiada langganan bulanan.</div>
+   <div class="promo jpromo">🎉 PROMOSI hingga 31 Dis 2026</div>
+   <div class="rm"><span class="asal jpromo">RM29.90</span><span class="hg">RM19.90</span> <small>sekali bayar</small></div>
+   <div class="lepas jpromo">Mulai 1 Januari 2027, harga RM29.90.</div>
+   <div class="kecil">Kira-kira <span class="jsen">33</span> sen satu babak. Tiada langganan bulanan.</div>
    <ul>
     <li>5 siri, 60 babak, 180 situasi</li>
     <li>Hingga 3 anak setiap peranti</li>
@@ -218,7 +223,7 @@ footer a{color:#fff}
 <section style="background:#e8f6ff;text-align:center">
  <div class="w">
   <h2>Mulakan hari baik anak anda hari ini</h2>
-  <p class="intro">Cuba 5 babak percuma dahulu. Jika anak suka, buka semua siri dengan RM19.90.</p>
+  <p class="intro">Cuba 5 babak percuma dahulu. Jika anak suka, buka semua siri dengan <span class="hg">RM19.90</span><span class="jpromo"> (harga promosi hingga 31 Disember 2026)</span>.</p>
   <div class="butang" style="justify-content:center">
    <a class="btn h" href="../">▶ Cuba percuma sekarang</a>
    <a class="btn p" target="_blank" rel="noopener" href="https://limadigitalventures.bcl.my/form/hari-baik-adik">Beli versi penuh</a>
@@ -237,8 +242,16 @@ footer a{color:#fff}
 
 <div class="lekat">
  <a class="btn p" href="../">Cuba percuma</a>
- <a class="btn h" target="_blank" rel="noopener" href="https://limadigitalventures.bcl.my/form/hari-baik-adik">Beli RM19.90</a>
+ <a class="btn h" target="_blank" rel="noopener" href="https://limadigitalventures.bcl.my/form/hari-baik-adik">Beli <span class="hg">RM19.90</span></a>
 </div>
 
+<script>
+// Harga promosi RM19.90 hingga 31 Dis 2026 (waktu Malaysia); mulai 1 Jan 2027 RM29.90
+(function(){if(Date.now()<Date.UTC(2026,11,31,16,0,0))return;
+document.querySelectorAll('.hg').forEach(e=>e.textContent='RM29.90');
+document.querySelectorAll('.jpromo').forEach(e=>e.style.display='none');
+document.querySelectorAll('.jsen').forEach(e=>e.textContent='50');
+var m=document.querySelector('meta[name=description]');if(m)m.content=m.content.replace('RM19.90','RM29.90')})();
+</script>
 </body>
 </html>
