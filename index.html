@@ -997,7 +997,8 @@ let SERP=null,TKEY='';const NAMAU={};
 const kunciSerp=f=>'f|'+f.toLowerCase().replace(/[\s"'“”‘’]+/g,' ').trim();
 const ckNama=n=>'hba.nama.'+fnvA(n.toLowerCase().trim());
 let NAMAEL=null;
-function audioNama(n){if(!n||n==='Adik')return null;if(NAMAEL){const k=fnvA(n.toLowerCase().trim());return NAMAEL.has(k)?CFG.suara+'n/'+k+'.mp3':null}const c=ckNama(n);if(NAMAU[c])return NAMAU[c];
+function audioNama(n){return null;// Suara sentiasa sebut "Adik" (keputusan pemilik 11 Dis)
+if(NAMAEL){const k=fnvA(n.toLowerCase().trim());return NAMAEL.has(k)?CFG.suara+'n/'+k+'.mp3':null}const c=ckNama(n);if(NAMAU[c])return NAMAU[c];
 try{const v=localStorage.getItem(c);if(v){NAMAU[c]=v;return v}}catch(e){}
 if(TKEY&&!NAMAU[c+'_m']&&navigator.onLine!==false){NAMAU[c+'_m']=1;
 fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+encodeURIComponent(TKEY),{method:'POST',referrerPolicy:'no-referrer-when-downgrade',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:{text:n},voice:{languageCode:'ms-MY',name:'ms-MY-Wavenet-A'},audioConfig:{audioEncoding:'MP3',speakingRate:.9,pitch:2,sampleRateHertz:24000}})}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.audioContent){const u='data:audio/mp3;base64,'+j.audioContent;NAMAU[c]=u;try{localStorage.setItem(c,u)}catch(e){}}else setTimeout(()=>{delete NAMAU[c+'_m']},60000)}).catch(()=>setTimeout(()=>{delete NAMAU[c+'_m']},60000))}
