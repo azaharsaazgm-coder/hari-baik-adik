@@ -1,0 +1,17 @@
+{
+  "name": "Hari Baik Adik",
+  "short_name": "Hari Baik Adik",
+  "description": "Game adab harian untuk kanak-kanak 5 hingga 9 tahun.",
+  "lang": "ms",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#bfe4ff",
+  "theme_color": "#7cc8ff",
+  "icons": [
+    {"src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

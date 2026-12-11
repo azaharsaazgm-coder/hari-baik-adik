@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7cc8ff">
+<link rel="apple-touch-icon" href="ikon/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="ikon/favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hari Baik Adik">
+<title>Hari Baik Adik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a warm picture book for a 5 to 9 year old, read together with a parent
+   IDEA a storybook day: each page is one moment, the sky outside moves from dawn to night
+   PICTURE the illustrated room or place of each scene, with Adik standing in it
+   COLOUR sky of the hour as the ground, white pages, sunflower yellow for stars, leaf green for correct, soft coral for "cuba lagi"
+   TYPE Baloo 2 for titles and choices, Nunito for text
+   LAYOUT laptop: picture left, question and choices right; phone: title, picture, then choices */
+:root{color-scheme:light;--ink:#1d2440;--soft:#55607f;--page:#ffffff;--sun:#ffc531;--ok:#1f9d55;--okbg:#e3f7eb;--no:#e0625a;--nobg:#fdeceb;--sky1:#ffd9a8;--sky2:#ffeeda}
+:root[data-theme=dark]{color-scheme:dark;--ink:#f3f4fb;--soft:#c3c8de;--page:#1c2238;--okbg:#173a28;--nobg:#3e2020}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--ink:#f3f4fb;--soft:#c3c8de;--page:#1c2238;--okbg:#173a28;--nobg:#3e2020}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:linear-gradient(180deg,var(--sky1),var(--sky2));background-attachment:fixed;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;min-height:100vh;overflow-x:clip;transition:background .6s}
+h1,h2,h3,.ch,.btn{font-family:"Baloo 2",Nunito,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(16px,4vw) 32px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05;color:#1d2440}
+.ctl{display:flex;gap:6px;align-items:center}.ctl button{font:800 13px Nunito,sans-serif;border:0;border-radius:99px;padding:6px 10px;background:#fff;color:#1d2440;cursor:pointer;display:flex;align-items:center;gap:4px;min-height:34px}.ctl button.off{opacity:.55;text-decoration:line-through}
+.total{font:800 18px "Baloo 2",sans-serif;background:#fff;color:#1d2440;border-radius:99px;padding:4px 14px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.track{display:flex;gap:6px;margin:12px 0 14px;flex-wrap:wrap}
+.track i{flex:1 1 18px;height:10px;border-radius:99px;background:rgba(255,255,255,.55)}
+.track i.done{background:var(--sun)}
+.track i.now{background:#fff;outline:2px solid #1d2440}
+.game{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.game{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+.pic{background:var(--page);border-radius:24px;overflow:hidden;box-shadow:0 2px 0 rgba(29,36,64,.12)}
+.pic svg{display:block;width:100%;height:auto;aspect-ratio:400/260}
+.cap{padding:12px 18px 16px}
+.cap .time{font:800 15px "Baloo 2",sans-serif;color:var(--soft)}
+.cap h2{margin:0;font-size:clamp(26px,3.4vw,34px);line-height:1.05}
+.panel{background:var(--page);border-radius:24px;padding:18px;box-shadow:0 2px 0 rgba(29,36,64,.12)}
+.q{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px}
+.q p{margin:0;font-size:19px;font-weight:700;flex:1}
+.say{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.say:focus-visible,.ch:focus-visible,.btn:focus-visible,.pick:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.choices{display:grid;gap:10px}
+.ch{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font-size:19px;font-weight:600;line-height:1.2;color:var(--ink);background:var(--page);border:2px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:18px;padding:12px 14px;min-height:64px;cursor:pointer;transition:transform .12s}
+.ch:hover{border-color:var(--ink)}
+.ch:active{transform:scale(.98)}
+.ch b{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:#1d2440;font-weight:800}
+.ch.no{background:var(--nobg);border-color:var(--no);color:var(--soft);cursor:default}
+.ch.no b{background:var(--no);color:#fff}
+.ch.yes{background:var(--okbg);border-color:var(--ok)}
+.ch.yes b{background:var(--ok);color:#fff}
+.ch small{display:block;font:700 13px Nunito,sans-serif;margin-top:2px}
+.nur{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:14px;border-radius:18px;background:var(--nobg)}
+.nur.happy{background:var(--okbg)}
+.nur svg{flex:none;width:56px;height:56px}
+.nur p{margin:0}
+.nur strong{display:block;font:800 16px "Baloo 2",sans-serif}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{font-size:20px;font-weight:800;border:0;border-radius:99px;padding:10px 24px;min-height:48px;background:#1d2440;color:#fff;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.stars{display:flex;gap:4px}
+.stars svg{width:30px;height:30px}
+.sticker{display:inline-flex;align-items:center;gap:8px;font-weight:800}
+.start{background:var(--page);border-radius:24px;padding:clamp(18px,4vw,36px);max-width:720px;margin:24px auto}
+.start h2{margin:0 0 6px;font-size:clamp(30px,5vw,44px);line-height:1.05}
+.start p{color:var(--soft);margin:0 0 18px}
+.picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.picks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pick.sel{border-color:#1d2440;background:#fff4cc}
+.pick{background:var(--sky2);border:3px solid transparent;border-radius:20px;padding:10px;cursor:pointer;font:800 18px "Baloo 2",sans-serif;color:#1d2440;min-height:44px}
+.pick svg{width:100%;height:auto;display:block}
+.pick:hover{border-color:#1d2440}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}
+.book div{background:#fff4cc;color:#1d2440;border-radius:16px;padding:10px 12px;font-weight:700;font-size:15px}
+.book div.low{background:#fde0de;color:#1d2440}
+.note{font-size:15px;color:var(--soft)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s ease-out}
+.nextbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:14px;font:800 26px 'Baloo 2',sans-serif;min-height:68px;background:#1f9d55;color:#fff;border-radius:22px;box-shadow:0 6px 0 #146b3a;animation:nudge 1.4s ease-in-out .6s infinite}
+.nextbtn span{font-size:30px;line-height:1}
+.nextbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #146b3a}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.rehat{margin-top:12px;font:700 16px Nunito,sans-serif;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}body{transition:none}.nextbtn{animation:none}}
+@media(max-width:600px){.ch{font-size:17px}.q p{font-size:18px}}
+.lbl{font:800 20px "Baloo 2",sans-serif;display:block;margin-bottom:6px}
+#nama{width:100%;font:700 20px Nunito,sans-serif;padding:12px 16px;border-radius:16px;border:2px solid color-mix(in srgb,var(--ink) 30%,transparent);background:var(--page);color:var(--ink);margin-bottom:16px}
+.profs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.prof{display:grid;gap:6px}
+.pick .note{font:700 13px Nunito,sans-serif;color:#55607f}
+.pick.add{display:grid;place-items:center;align-content:center;min-height:200px;border:3px dashed #1d2440;background:transparent;color:var(--ink)}
+.del{background:transparent;border:0;color:var(--soft);font:700 14px Nunito,sans-serif;cursor:pointer;min-height:36px;text-decoration:underline}
+.siri{display:grid;gap:10px}
+.ch.lock{opacity:.55;cursor:default}
+.ch.lock b{background:#c7cbd8}
+.tag{font:800 14px Nunito,sans-serif;color:var(--soft);margin:0 0 10px}
+ol.done{margin:0 0 12px;padding-left:28px;display:grid;gap:6px}
+ol.done li{border-bottom:2px dashed color-mix(in srgb,var(--ink) 25%,transparent);min-height:30px;font-weight:700}
+ol.done li.on{border-bottom-color:var(--ok);color:var(--ok)}
+.item{font:800 clamp(26px,4vw,34px) "Baloo 2",sans-serif;text-align:center;background:#fff4cc;color:#1d2440;border-radius:20px;padding:18px 12px;margin-bottom:12px}
+.bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bin{display:grid;justify-items:center;gap:4px;background:var(--page);color:var(--ink);border:2px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:18px;padding:12px;cursor:pointer;font:800 18px "Baloo 2",sans-serif;min-height:120px}
+.bin:hover{border-color:var(--ink)}
+.bin svg{width:64px;height:64px}
+.sorted{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.sorted div{font-size:14px;color:var(--soft)}
+.sorted strong{display:block;color:var(--ink)}
+.sorted span{display:inline-block;background:var(--okbg);color:var(--ink);border-radius:99px;padding:2px 10px;margin:4px 4px 0 0;font-weight:700}
+.bin:focus-visible,.del:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#bgart{position:fixed;inset:0;z-index:0;pointer-events:none}
+#bgart svg{width:100%;height:100%;display:block}
+.wrap{position:relative;z-index:1}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+.drift{animation:drift 18s ease-in-out infinite alternate}
+@media(min-width:880px){.pic{position:sticky;top:16px}}
+.pic{position:relative}
+.burst{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.burst svg{position:absolute;left:50%;top:55%;width:34px;height:34px;animation:fly 1.1s ease-out forwards}
+@keyframes fly{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(160deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.drift,.burst svg{animation:none}.burst{display:none}}
+.mbg{position:fixed;inset:0;background:rgba(20,24,48,.55);display:grid;place-items:center;padding:16px;z-index:50}
+.mbox{background:var(--page);color:var(--ink);border-radius:22px;padding:22px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.mbox h3{margin:0 0 6px;font:800 24px "Baloo 2",sans-serif}
+.inp{font:700 18px Nunito,sans-serif;padding:10px 14px;border-radius:14px;border:2px solid #c7cbd8;background:#fff;color:#1d2440;width:100%;max-width:340px}
+textarea.inp{max-width:100%;font:600 13px monospace;resize:vertical}
+.faedah{margin:6px 0 0;padding-left:22px;line-height:1.6}
+.ch.buy{border-style:dashed}.ch.buy b{background:#c7cbd8}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.btn:disabled{opacity:.6}
+.chw{display:flex;gap:8px;align-items:center}.chw .ch{flex:1}
+.say.sm{width:40px;height:40px;opacity:.8}
+.ik{font-style:normal;font-size:24px;line-height:1;flex:none}
+.itemw{display:flex;gap:8px;align-items:center;margin-bottom:12px}.itemw .item{flex:1;margin:0}.itemw .ik{font-size:32px;margin-right:8px}
+.btn.wa{background:#1f9d55;color:#fff;border:0}
+.seg .btn{font-size:16px;padding:8px 14px;min-height:40px}.seg .btn.on{background:#1d2440;color:#fff}
+.linkbtn{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+.ch.demo{background:linear-gradient(135deg,#fff4cc,#ffe08a);border-color:#ffc531;color:#1d2440;box-shadow:0 6px 0 #e0a800}
+.ch.demo b{background:#ff8f3a;color:#fff}
+.ch.demo small{color:#7a4d00}
+.cliff{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:14px;align-items:center;background:#fff4cc;color:#1d2440;border-radius:18px;padding:12px;margin:10px 0}
+.cliff h3{margin:0 0 4px;font:800 22px "Baloo 2",sans-serif}.cliff p{margin:0}
+.dunia{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.dk{background:#fff;color:#1d2440;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.dk svg{display:block;width:100%;height:auto}
+.dkt{padding:8px 10px;font:700 14px Nunito,sans-serif;line-height:1.3}.dkt b{display:block;font:800 13px Nunito,sans-serif;color:#c2185b}.dkt small{display:block;color:#55607f;font-weight:600;margin-top:2px}
+.ortu{border:3px dashed #9f7ae0;border-radius:18px;padding:14px 16px;margin-top:18px;background:#f6f1ff;color:#1d2440}
+.ortu h3{margin:0 0 6px}
+.nilai{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}.nilai th,.nilai td{text-align:left;padding:6px 8px;border-bottom:1px solid #d8dce6;vertical-align:top}
+.mbox .nur{margin:0 0 10px}
+@media(max-width:520px){.cliff{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="bgart"></div>
+<div class="wrap">
+  <div class="top"><h1>Hari Baik Adik</h1><div class="ctl"><button id="tMus" aria-label="Muzik">♪ Muzik</button><button id="tSfx" aria-label="Bunyi">🔔 Bunyi</button><button id="tRead" aria-label="Baca automatik">🗣 Baca</button></div><div class="total" id="total"></div></div>
+  <div class="track" id="track"></div>
+  <main id="app"></main>
+</div>
+<script>
+{
+// Siri 1: 12 babak x 3 situasi. Jenis: p = pilih, u = susun urutan, a = asingkan
+const SC=[
+{t:'6:30 pagi',h:'Bangun tidur',sky:0,prop:'bed',school:false,v:[
+{k:'p',q:'Kring! Jam loceng berbunyi. Apa Adik patut buat?',ok:'Bagus! Alhamdulillahil-lazi ahyana ba\'da ma amatana wa ilaihin-nusyur. Allah beri kita hari baru.',st:'Matahari pagi',c:[
+['Bangun dan baca doa bangun tidur',1],
+['Tekan jam dan tidur semula',0,'Kalau tidur semula, Adik lambat ke sekolah dan kena tergesa-gesa.'],
+['Ambil tablet dan main dulu',0,'Mata yang baru bangun tak perlu skrin. Mulakan hari dengan doa dahulu.']]},
+{k:'p',q:'Adik terjaga, tetapi Kakak masih tidur dan bilik masih gelap. Apa Adik buat?',ok:'Bertimbang rasa! Kakak boleh bangun dengan tenang.',st:'Lampu tidur',c:[
+['Bangun perlahan-lahan dan buka lampu kecil',1],
+['Jerit kuat-kuat panggil Ibu',0,'Kakak masih tidur. Kita jaga perasaan orang lain dengan bercakap perlahan.'],
+['Hempas pintu bila keluar bilik',0,'Bunyi kuat boleh mengejutkan orang, dan pintu boleh rosak. Tutup perlahan ya.']]},
+{k:'u',q:'Susun langkah pagi Adik mengikut urutan.',hint:'Mula dengan doa, kemudian kemas katil, baru ke bilik air.',ok:'Tersusun! Pagi yang teratur buat hari jadi lancar.',st:'Jam loceng',s:['Baca doa bangun tidur','Lipat selimut','Pergi ke bilik air','Gosok gigi']}]},
+{t:'6:35 pagi',h:'Kemas bilik',sky:0,prop:'messy',school:false,v:[
+{k:'p',q:'Selimut dan bantal bersepah di atas katil. Apa Adik buat?',ok:'Cantiknya bilik! Bilik yang kemas buat hati tenang.',st:'Bantal kemas',c:[
+['Lipat selimut dan susun bantal',1],
+['Biarkan saja, nanti Ibu kemas',0,'Ibu pun ada banyak kerja. Bila Adik kemas sendiri, Ibu gembira dan bilik nampak cantik.'],
+['Tolak semua ke lantai',0,'Nanti selimut kotor dan orang boleh tersadung. Barang yang kemas senang dicari.']]},
+{k:'a',q:'Mainan dan buku bersepah. Letak di mana?',hint:'Buku di rak, mainan di dalam kotak.',ok:'Bilik kemas! Barang mudah dicari esok.',st:'Kotak mainan',b:['Rak buku','Kotak mainan'],i:[['Buku cerita',0],['Kereta mainan',1],['Buku latihan',0],['Anak patung',1],['Bola',1],['Kamus',0]]},
+{k:'p',q:'Adik nampak baju kotor di atas lantai. Apa Adik buat?',ok:'Pandai! Ibu senang hendak membasuh.',st:'Bakul baju',c:[
+['Masukkan ke dalam bakul baju kotor',1],
+['Sorok di bawah katil',0,'Baju yang disorok jadi busuk, dan Ibu tak jumpa untuk dibasuh.'],
+['Pakai semula esok',0,'Baju kotor ada kuman. Kita pakai baju bersih setiap hari.']]}]},
+{t:'6:45 pagi',h:'Bersiap dan solat Subuh',sky:0,prop:'sink',school:false,v:[
+{k:'p',q:'Adik mahu bersiap ke sekolah. Mana yang betul?',ok:'Wangi dan bersih! Allah sayang orang yang menjaga kebersihan.',st:'Berus gigi',c:[
+['Gosok gigi, mandi, ambil wuduk dan solat Subuh',1],
+['Terus pakai baju sekolah tanpa mandi',0,'Badan yang bersih buat kita segar dan wangi sepanjang hari.'],
+['Tak payah gosok gigi hari ini',0,'Kuman suka gigi yang tidak digosok, nanti gigi sakit. Gosok pagi dan malam ya.']]},
+{k:'u',q:'Susun langkah mengambil wuduk.',hint:'Ikut tertib: muka, tangan, kepala, kemudian kaki.',ok:'Wuduk sempurna! Sekarang Adik bersedia untuk solat.',st:'Air wuduk',s:['Niat dan basuh muka','Basuh tangan hingga siku','Sapu sebahagian kepala','Basuh kaki hingga buku lali']},
+{k:'p',q:'Ayah ajak solat Subuh berjemaah, tetapi Adik masih mengantuk. Apa Adik buat?',ok:'Masya-Allah! Seronok solat bersama Ayah.',st:'Tasbih',c:[
+['Bangun dan solat bersama Ayah',1],
+['Kata "nanti dulu" dan sambung tidur',0,'Waktu Subuh pendek. Solat berjemaah dapat pahala lebih, dan badan jadi segar.'],
+['Solat cepat-cepat sambil bergurau',0,'Solat ialah masa kita bercakap dengan Allah. Kita solat dengan tenang.']]}]},
+{t:'7:00 pagi',h:'Sarapan',sky:1,prop:'table',school:true,v:[
+{k:'p',q:'Ibu sudah sediakan sarapan. Apa Adik buat?',ok:'Sedapnya! Makan dengan tangan kanan dan ucap terima kasih kepada Ibu.',st:'Nasi lemak',c:[
+['Basuh tangan, baca doa makan, makan nasi lemak dan minum susu',1],
+['Makan gula-gula dan minum air bergas',0,'Gula-gula tak beri tenaga yang lama. Sarapan berkhasiat bantu Adik fokus belajar.'],
+['Makan sambil main telefon',0,'Bila makan sambil main, kita lupa bersyukur dan makan jadi lambat. Makan dulu, main kemudian.']]},
+{k:'a',q:'Pilih makanan untuk sarapan yang sihat.',hint:'Makanan manis dan bergoreng hanya sekali-sekala.',ok:'Sarapan berkhasiat beri tenaga sampai waktu rehat!',st:'Pisang',b:['Sarapan sihat','Sekali-sekala saja'],i:[['Roti bakar',0],['Susu',0],['Gula-gula',1],['Pisang',0],['Air bergas',1],['Telur rebus',0],['Kerepek',1]]},
+{k:'p',q:'Adik tertumpahkan susu di atas meja. Apa Adik buat?',ok:'Jujur dan bertanggungjawab! Ibu bangga.',st:'Kain lap',c:[
+['Minta maaf dan lap dengan kain',1],
+['Diam dan buat tak tahu',0,'Bila tersilap, kita minta maaf dan bantu bersihkan. Itu tanda anak yang bertanggungjawab.'],
+['Salahkan adik kecil',0,'Bercakap benar walaupun kita tersilap. Allah sayang orang yang jujur.']]}]},
+{t:'7:15 pagi',h:'Pergi ke sekolah',sky:1,prop:'car',school:true,v:[
+{k:'p',q:'Ayah sudah tunggu di kereta. Apa Adik buat dahulu?',ok:'Anak yang baik! Ibu doakan Adik selamat sampai.',st:'Kereta Ayah',c:[
+['Salam dan cium tangan Ibu, kemudian pakai tali pinggang keledar',1],
+['Lari terus ke kereta tanpa salam',0,'Salam tanda kita sayang dan hormat Ibu. Ibu pun dapat doakan Adik.'],
+['Duduk dalam kereta tanpa tali pinggang',0,'Tali pinggang keledar lindungi Adik kalau kereta brek mengejut. Pakai setiap kali ya.']]},
+{k:'u',q:'Susun langkah sebelum kereta bergerak.',hint:'Salam dahulu, masuk kereta, pakai tali pinggang, kemudian berdoa.',ok:'Selamat dan beradab! Jom ke sekolah.',st:'Tali pinggang',s:['Salam dan cium tangan Ibu','Masuk ke dalam kereta','Pakai tali pinggang keledar','Baca doa naik kenderaan']},
+{k:'p',q:'Ayah sedang memandu di jalan yang sibuk. Apa Adik buat?',ok:'Penumpang yang baik! Ayah boleh memandu dengan tenang.',st:'Lampu isyarat',c:[
+['Duduk elok dan bercerita dengan suara perlahan',1],
+['Melompat-lompat di tempat duduk',0,'Ayah perlu fokus memandu. Duduk elok supaya semua selamat.'],
+['Buka tingkap dan keluarkan tangan',0,'Tangan di luar tingkap boleh tercedera. Simpan tangan di dalam ya.']]}]},
+{t:'7:45 pagi',h:'Di dalam kelas',sky:2,prop:'board',school:true,v:[
+{k:'p',q:'Cikgu masuk ke kelas. Apa Adik buat?',ok:'Murid yang hebat! Bila kita dengar Cikgu, kita cepat pandai.',st:'Buku cerita',c:[
+['Bangun, beri salam dan dengar Cikgu mengajar',1],
+['Terus berbual dengan kawan',0,'Bila kita berbual, kita terlepas apa Cikgu ajar. Berbual nanti waktu rehat ya.'],
+['Main pemadam di bawah meja',0,'Nanti Adik tak faham pelajaran. Cikgu gembira bila murid beri perhatian.']]},
+{k:'p',q:'Adik tidak faham soalan matematik. Apa Adik buat?',ok:'Berani bertanya! Itu cara untuk jadi pandai.',st:'Kotak pensel',c:[
+['Angkat tangan dan tanya Cikgu',1],
+['Tiru jawapan kawan',0,'Meniru tak buat kita pandai. Cikgu suka murid yang berani bertanya.'],
+['Tak buat langsung',0,'Kalau tak cuba, kita tak belajar. Tanya Cikgu, mesti boleh!']]},
+{k:'p',q:'Kawan sebelah Adik tertinggal pemadam. Apa Adik buat?',ok:'Suka berkongsi! Kawan Adik gembira.',st:'Pemadam',c:[
+['Pinjamkan pemadam Adik',1],
+['Sorokkan pemadam Adik',0,'Berkongsi tanda kita sayang kawan. Esok mungkin Adik pula perlukan bantuan.'],
+['Ketawakan dia kerana cuai',0,'Semua orang pernah terlupa. Kita bantu, bukan ketawakan.']]}]},
+{t:'10:00 pagi',h:'Waktu rehat',sky:2,prop:'friend',school:true,v:[
+{k:'p',q:'Ada kawan baru duduk seorang diri. Apa Adik buat?',ok:'Baiknya hati Adik! Sekarang Adik ada kawan baru.',st:'Kawan baru',c:[
+['Ajak dia makan dan bermain bersama',1],
+['Buat tak nampak saja',0,'Cuba bayangkan kalau Adik yang seorang diri. Senyum dan ajak dia, mesti dia gembira.'],
+['Ketawakan dia',0,'Kawan yang diketawakan rasa sedih. Kita mahu orang baik dengan kita, jadi kita baik dengan mereka dulu.']]},
+{k:'p',q:'Mei Ling tertumpah air dan bajunya basah. Apa Adik buat?',ok:'Kawan sejati! Mei Ling berterima kasih.',st:'Kawan baik',c:[
+['Bantu dia dan bawa dia berjumpa Cikgu',1],
+['Lari dan main dengan kawan lain',0,'Kawan yang susah perlukan bantuan. Tolong dia, dia pasti menghargainya.'],
+['Tunjuk dan ketawa kuat-kuat',0,'Kita tak suka orang ketawakan kita. Bantu kawan, bukan malukan dia.']]},
+{k:'p',q:'Ravi mahu ikut bermain bola bersama. Apa Adik buat?',ok:'Hebat! Kita semua anak Malaysia.',st:'Bola',c:[
+['Ajak dia main bersama',1],
+['Kata "kami tak mahu main dengan kamu"',0,'Di Malaysia kita ada ramai kawan berbeza bangsa. Semua boleh berkawan dan bermain bersama.'],
+['Lari dan tinggalkan dia',0,'Ravi pun mahu berkawan. Ajak dia, permainan jadi lebih seronok!']]}]},
+{t:'10:10 pagi',h:'Di kantin',sky:2,prop:'canteen',school:true,v:[
+{k:'p',q:'Barisan di kantin panjang, dan Adik ada bungkusan makanan kosong. Apa Adik buat?',ok:'Syabas! Beratur itu adil, dan sekolah kita jadi bersih.',st:'Tong sampah',c:[
+['Beratur dan buang sampah ke dalam tong',1],
+['Potong barisan supaya cepat',0,'Kawan lain pun lapar dan sudah lama beratur. Beratur itu adil untuk semua.'],
+['Tinggalkan sampah di atas meja',0,'Sekolah bersih bila semua menjaga. Sampah ada rumahnya, dalam tong sampah!']]},
+{k:'a',q:'Asingkan sampah selepas makan.',hint:'Botol, tin dan kertas boleh dikitar semula. Sisa makanan dan tisu ialah sampah biasa.',ok:'Hebat! Kitar semula menjaga bumi kita.',st:'Tong kitar semula',b:['Kitar semula','Sampah biasa'],i:[['Botol plastik',0],['Sisa makanan',1],['Tin minuman',0],['Tisu terpakai',1],['Surat khabar lama',0],['Kulit pisang',1]]},
+{k:'p',q:'Adik nampak duit RM1 terjatuh di lantai kantin. Apa Adik buat?',ok:'Amanah! Cikgu bangga dengan Adik.',st:'Syiling jujur',c:[
+['Serahkan kepada Cikgu',1],
+['Simpan untuk beli air',0,'Duit itu milik orang lain, dan pemiliknya mungkin sedang mencari. Serahkan kepada Cikgu.'],
+['Biarkan saja di lantai',0,'Orang lain mungkin mengambilnya. Lebih baik bantu pemiliknya dapat semula.']]}]},
+{t:'1:30 tengah hari',h:'Balik ke rumah',sky:3,prop:'door',school:true,v:[
+{k:'p',q:'Adik sampai di pintu rumah. Apa Adik buat?',ok:'Assalamualaikum! Rumah kemas bila semua menolong.',st:'Rak kasut',c:[
+['Beri salam, susun kasut dan salin baju',1],
+['Campak kasut dan beg di depan pintu',0,'Nanti orang boleh tersadung dan kasut hilang sebelah. Susun di rak, senang esok.'],
+['Terus baring dengan baju sekolah',0,'Baju sekolah perlu dijaga bersih untuk esok. Salin dulu, kemudian rehat.']]},
+{k:'a',q:'Kemas barang selepas balik sekolah. Letak di mana?',hint:'Pakaian yang dipakai masuk bakul. Barang lain disimpan semula.',ok:'Kemas! Semua sedia untuk esok.',st:'Beg sekolah',b:['Bakul baju kotor','Simpan semula'],i:[['Baju sekolah',0],['Beg sekolah',1],['Stokin',0],['Kasut',1],['Seluar sekolah',0],['Botol air',1]]},
+{k:'p',q:'Nenek datang melawat ketika Adik sampai di rumah. Apa Adik buat?',ok:'Cucu yang baik! Nenek sangat gembira.',st:'Kuih Nenek',c:[
+['Beri salam dan cium tangan Nenek',1],
+['Terus masuk bilik dan main game',0,'Nenek datang kerana sayang Adik. Sambut dengan salam dan senyuman.'],
+['Minta hadiah daripada Nenek',0,'Kita sambut tetamu dengan gembira, bukan meminta hadiah.']]}]},
+{t:'3:00 petang',h:'Kerja sekolah',sky:3,prop:'desk',school:false,v:[
+{k:'p',q:'Ada kerja rumah dan tablet di atas meja. Apa Adik buat dahulu?',ok:'Pandainya! Kerja sudah siap, sekarang boleh main dengan hati senang.',st:'Pensel ajaib',c:[
+['Siapkan kerja rumah, kemudian main 30 minit',1],
+['Main game dulu, kerja rumah nanti',0,'Kalau main dulu, masa cepat habis dan kerja tak siap. Kerja dulu, baru main dengan hati senang.'],
+['Minta Kakak buatkan',0,'Kerja rumah bantu Adik jadi pandai. Kalau susah, minta Kakak ajar, bukan buatkan.']]},
+{k:'a',q:'Isi beg sekolah untuk esok.',hint:'Bawa barang untuk belajar sahaja.',ok:'Beg siap! Esok tiada yang tertinggal.',st:'Botol air',b:['Masuk beg','Tinggal di rumah'],i:[['Buku teks',0],['Mainan robot',1],['Kotak pensel',0],['Tablet',1],['Botol air',0],['Bantal',1],['Buku latihan',0]]},
+{k:'p',q:'Masa main tablet 30 minit sudah tamat. Apa Adik buat?',ok:'Menepati janji! Ibu percaya pada Adik.',st:'Jam pasir',c:[
+['Tutup tablet dan pulangkan kepada Ibu',1],
+['Main lagi secara senyap-senyap',0,'Kita tepati janji walaupun tiada orang nampak. Allah sentiasa melihat.'],
+['Menangis dan merajuk',0,'Esok boleh main lagi. Jom cari aktiviti lain, seperti melukis.']]}]},
+{t:'7:30 malam',h:'Waktu Maghrib',sky:4,prop:'kitchen',school:false,v:[
+{k:'p',q:'Sudah masuk waktu Maghrib. Ibu sibuk di dapur. Apa Adik buat?',ok:'Masya-Allah! Tolong Ibu itu pahala besar.',st:'Sejadah',c:[
+['Tolong Ibu hidang makanan, solat Maghrib dan mengaji',1],
+['Terus tengok TV',0,'Ibu penat memasak. Tolong sedikit pun Ibu gembira, dan Adik dapat pahala.'],
+['Merungut: penatlah!',0,'Semua orang penat juga. Bila tolong-menolong, kerja jadi ringan.']]},
+{k:'u',q:'Bantu Ibu sediakan makan malam. Susun langkahnya.',hint:'Basuh tangan dahulu, susun pinggan, bawa lauk, kemudian panggil Ayah.',ok:'Meja siap! Jom makan bersama keluarga.',st:'Pinggan',s:['Basuh tangan','Susun pinggan dan cawan','Bawa lauk ke meja','Panggil Ayah untuk makan']},
+{k:'p',q:'Ibu masak sayur, tetapi Adik tak suka sayur. Apa Adik buat?',ok:'Pandai menghargai rezeki! Alhamdulillah.',st:'Sayur hijau',c:[
+['Cuba makan sedikit dan ucap terima kasih',1],
+['Tolak pinggan dan kata "tak sedap!"',0,'Ibu penat memasak. Kita hargai makanan dan tak mencela rezeki.'],
+['Buang sayur ke dalam tong sampah',0,'Membazir itu tidak baik. Cuba sedikit, sayur buat badan kuat.']]}]},
+{t:'9:30 malam',h:'Sebelum tidur',sky:5,prop:'night',school:false,v:[
+{k:'p',q:'Esok sekolah lagi. Apa Adik buat sebelum tidur?',ok:'Bismika Allahumma ahya wa amut. Selamat malam, Adik!',st:'Bulan sabit',c:[
+['Gosok gigi, siapkan beg, baca doa tidur dan tidur awal',1],
+['Main tablet dalam gelap sampai lewat',0,'Cahaya skrin dalam gelap buat mata penat dan susah tidur. Tidur cukup buat esok segar.'],
+['Terus tidur tanpa gosok gigi',0,'Kuman suka sisa makanan pada gigi waktu malam. Gosok gigi dulu ya.']]},
+{k:'u',q:'Susun langkah sebelum tidur.',hint:'Gosok gigi, ambil wuduk, baring, kemudian baca doa tidur.',ok:'Tenang dan bersedia untuk tidur. Selamat malam!',st:'Bantal bintang',s:['Gosok gigi','Ambil wuduk','Baring di atas katil','Baca doa tidur']},
+{k:'p',q:'Adik teringat tadi Adik berkasar dengan Kakak. Apa Adik buat?',ok:'Hati yang bersih! Kakak peluk Adik.',st:'Hati kecil',c:[
+['Pergi minta maaf kepada Kakak',1],
+['Tidur saja, esok lupalah',0,'Bila kita minta maaf, hati jadi lega dan Kakak gembira.'],
+['Kata Kakak yang salah',0,'Mengaku silap tanda Adik berani. Jom minta maaf.']]}]}
+];
+// Siri 2: Hujung Minggu di Kampung Atuk
+const SC2=[
+{t:'7:00 pagi',h:'Tiba di kampung',sky:1,prop:'kampung',school:false,v:[
+{k:'u',q:'Adik sampai di rumah Atuk. Susun langkah yang betul.',hint:'Turun dahulu, beri salam, salam Atuk dan Nenek, kemudian bawa beg.',ok:'Atuk dan Nenek gembira sekali menyambut Adik!',st:'Rumah Atuk',s:['Turun dari kereta','Beri salam dengan kuat','Salam dan cium tangan Atuk dan Nenek','Bawa beg masuk ke rumah']},
+{k:'p',q:'Nenek hidangkan kuih, tetapi Adik tidak suka kuih itu. Apa Adik buat?',ok:'Sopan! Nenek senyum melihat Adik.',st:'Kuih seri muka',c:[
+['Ucap terima kasih dan ambil sedikit',1],
+['Kata "tak sedaplah, Nenek"',0,'Kata-kata itu boleh buat Nenek sedih. Kita jaga hati orang yang sudah penat memasak.'],
+['Tolak pinggan dan lari bermain',0,'Nenek hidangkan kerana sayang. Ucap terima kasih walaupun kita tak suka.']]},
+{k:'p',q:'Atuk tanya khabar Adik. Apa Adik buat?',ok:'Bagus! Atuk suka bercerita dengan cucunya.',st:'Kopiah Atuk',c:[
+['Jawab dengan sopan sambil pandang Atuk',1],
+['Terus main telefon, tak jawab',0,'Bila orang tua bercakap, kita dengar dan jawab dengan baik. Itu tanda hormat.'],
+['Jawab sambil menjerit dari jauh',0,'Lebih sopan kalau kita datang dekat dan bercakap dengan lembut.']]}]},
+{t:'8:00 pagi',h:'Sarapan di kampung',sky:1,prop:'kdapur',school:false,v:[
+{k:'p',q:'Atuk bercerita tentang zaman kecilnya. Cerita itu panjang. Apa Adik buat?',ok:'Pendengar yang baik! Banyak pengajaran dalam cerita Atuk.',st:'Cerita Atuk',c:[
+['Dengar dengan sopan dan tanya soalan',1],
+['Menguap kuat dan kata "bosanlah"',0,'Atuk bercerita kerana mahu kongsi pengalaman. Dengar dengan sopan ya.'],
+['Bangun dan tinggalkan Atuk',0,'Meninggalkan orang yang sedang bercakap tidak sopan. Tunggu Atuk habis bercerita.']]},
+{k:'a',q:'Bantu Nenek kemas selepas sarapan. Letak di mana?',hint:'Pinggan, cawan dan sudu dibasuh di sinki. Sisa makanan masuk baldi.',ok:'Terima kasih! Dapur Nenek bersih semula.',st:'Baldi sisa',b:['Sinki','Baldi sisa'],i:[['Pinggan',0],['Tulang ikan',1],['Cawan',0],['Kulit telur',1],['Sudu',0],['Sisa nasi',1]]},
+{k:'p',q:'Atuk minta Adik ambilkan cermin matanya. Apa Adik buat?',ok:'Cepat dan ringan tulang! Atuk bangga.',st:'Cermin mata',c:[
+['Terus ambil dan beri kepada Atuk',1],
+['Kata "nanti, Adik tengah main"',0,'Bila orang tua minta tolong, kita bantu dengan segera.'],
+['Buat-buat tak dengar',0,'Atuk perlukan cermin mata untuk membaca. Tolong Atuk dapat pahala.']]}]},
+{t:'9:00 pagi',h:'Ke kebun Atuk',sky:2,prop:'kebun',school:false,v:[
+{k:'u',q:'Atuk ajar cara menanam anak pokok. Susun langkahnya.',hint:'Gali lubang, masukkan anak pokok, timbus tanah, kemudian siram.',ok:'Pokok Adik akan membesar dengan sihat!',st:'Anak pokok',s:['Gali lubang','Masukkan anak pokok','Timbus dengan tanah','Siram dengan air']},
+{k:'a',q:'Apa yang baik untuk pokok?',hint:'Pokok perlukan air, baja dan cahaya. Sampah dan sabun merosakkannya.',ok:'Pandai! Adik sayang alam sekitar.',st:'Penyiram',b:['Baik untuk pokok','Tak baik untuk pokok'],i:[['Air bersih',0],['Sampah plastik',1],['Baja kompos',0],['Air sabun',1],['Cahaya matahari',0],['Pijak anak pokok',1]]},
+{k:'p',q:'Ada rambutan masak di pokok jiran. Apa Adik buat?',ok:'Amanah! Pak Ali pun beri rambutan kepada Adik.',st:'Rambutan',c:[
+['Minta izin Pak Ali dahulu',1],
+['Petik senyap-senyap',0,'Buah itu milik orang lain. Kita minta izin dahulu, walaupun tiada orang melihat.'],
+['Baling batu supaya buah jatuh',0,'Batu boleh mencederakan orang dan merosakkan pokok. Minta izin pemiliknya ya.']]}]},
+{t:'10:00 pagi',h:'Haiwan di kampung',sky:2,prop:'reban',school:false,v:[
+{k:'p',q:'Ayam-ayam Atuk berlari di dalam reban. Apa Adik buat?',ok:'Lembut dengan haiwan! Ayam pun tak takut.',st:'Ayam kampung',c:[
+['Beri makan dengan perlahan dan lembut',1],
+['Kejar ayam sampai bertempiaran',0,'Haiwan juga boleh takut dan sakit. Kita layan haiwan dengan baik.'],
+['Baling batu kepada ayam',0,'Haiwan juga makhluk Allah. Menyakiti haiwan tidak baik.']]},
+{k:'a',q:'Siapa makan apa?',hint:'Ayam makan bijirin dan cacing. Kucing makan ikan.',ok:'Semua haiwan sudah kenyang!',st:'Jagung',b:['Ayam','Kucing'],i:[['Jagung',0],['Ikan',1],['Beras hancur',0],['Makanan kucing',1],['Cacing',0],['Sisa ikan bilis',1]]},
+{k:'p',q:'Comel, kucing Nenek, mengiau kelaparan. Apa Adik buat?',ok:'Penyayang! Comel menggesel kaki Adik.',st:'Kucing Comel',c:[
+['Beri makan dan air bersih',1],
+['Tarik ekor Comel',0,'Comel akan sakit dan takut. Kita sayang haiwan dan layan dengan lembut.'],
+['Halau Comel jauh-jauh',0,'Comel lapar dan perlukan bantuan. Beri dia makan ya.']]}]},
+{t:'11:00 pagi',h:'Di tepi sungai',sky:2,prop:'sungai',school:false,v:[
+{k:'p',q:'Sepupu ajak mandi sungai tanpa orang dewasa. Apa Adik buat?',ok:'Bijak! Keselamatan nombor satu.',st:'Jaket keselamatan',c:[
+['Kata tidak, dan panggil Atuk dahulu',1],
+['Terus terjun ke dalam sungai',0,'Sungai boleh dalam dan arusnya laju. Mesti ada orang dewasa bersama.'],
+['Ikut saja supaya tak dikata penakut',0,'Berani kata tidak itu tanda pandai. Keselamatan lebih penting.']]},
+{k:'a',q:'Selamat atau bahaya di tepi sungai?',hint:'Main bersama orang dewasa itu selamat. Bermain seorang diri atau di tebing licin itu bahaya.',ok:'Adik tahu cara bermain dengan selamat!',st:'Batu sungai',b:['Selamat','Bahaya'],i:[['Bermain bersama orang dewasa',0],['Berdiri di tebing licin',1],['Pakai jaket keselamatan',0],['Berenang seorang diri',1],['Duduk jauh dari tebing',0],['Terjun ke air dalam',1]]},
+{k:'p',q:'Adik nampak botol plastik di tepi sungai. Apa Adik buat?',ok:'Wira alam sekitar! Sungai jadi bersih.',st:'Ikan sungai',c:[
+['Kutip dan buang ke dalam tong sampah',1],
+['Tendang ke dalam sungai',0,'Sampah dalam sungai boleh membunuh ikan. Kita jaga sungai bersama.'],
+['Biarkan saja, bukan Adik punya',0,'Walaupun bukan kita yang buang, kita boleh bantu bersihkan. Itu amalan mulia.']]}]},
+{t:'1:00 tengah hari',h:'Solat Zohor di surau',sky:3,prop:'surau',school:false,v:[
+{k:'u',q:'Adik ikut Atuk ke surau. Susun langkahnya.',hint:'Tanggal kasut dahulu, masuk dengan kaki kanan, duduk, kemudian solat.',ok:'Adab yang cantik di rumah Allah!',st:'Surau kampung',s:['Tanggal dan susun kasut','Masuk dengan kaki kanan','Duduk dengan tenang','Solat berjemaah bersama Atuk']},
+{k:'p',q:'Di surau, ada kanak-kanak berlari dan bermain. Apa Adik buat?',ok:'Adik menghormati surau!',st:'Sejadah hijau',c:[
+['Duduk diam di sebelah Atuk',1],
+['Ikut berlari sekali',0,'Surau tempat beribadat. Kita jaga ketenangan supaya orang boleh solat dengan khusyuk.'],
+['Jerit suruh mereka diam',0,'Menjerit pun mengganggu orang. Lebih baik duduk diam dan beri contoh yang baik.']]},
+{k:'p',q:'Selepas solat, Pak Imam hulur tangan untuk bersalam. Apa Adik buat?',ok:'Mesranya! Pak Imam doakan Adik.',st:'Tasbih kayu',c:[
+['Bersalam dan senyum',1],
+['Lari keluar tanpa bersalam',0,'Bersalam mengeratkan silaturahim. Jom salam Pak Imam.'],
+['Sorok di belakang Atuk',0,'Tak perlu malu. Senyum dan salam, Pak Imam mesti suka.']]}]},
+{t:'2:00 petang',h:'Makan tengah hari',sky:3,prop:'kdapur',school:false,v:[
+{k:'p',q:'Ketika makan bersila, nasi Adik tertumpah sedikit. Apa Adik buat?',ok:'Tak membazir! Setiap butir nasi ada berkatnya.',st:'Pinggan nasi',c:[
+['Kutip dan bersihkan',1],
+['Biarkan saja di atas tikar',0,'Nanti tikar kotor dan semut datang. Kita bersihkan apa yang kita tumpahkan.'],
+['Salahkan sepupu',0,'Bercakap benar itu tanda anak yang baik. Mengaku dan bersihkan ya.']]},
+{k:'p',q:'Nenek penat memasak untuk semua orang. Apa Adik buat?',ok:'Cucu yang mengenang budi! Nenek terharu.',st:'Senduk Nenek',c:[
+['Ucap terima kasih dan bantu kemas',1],
+['Terus pergi bermain',0,'Nenek sudah penat. Ucap terima kasih dan bantu sedikit, Nenek mesti gembira.'],
+['Minta Nenek masak lauk lain pula',0,'Kita bersyukur dengan apa yang ada. Ucap terima kasih kepada Nenek.']]},
+{k:'a',q:'Lauk tinggal sedikit. Simpan atau buang?',hint:'Makanan yang elok disimpan. Tulang dan kulit dibuang.',ok:'Bijak! Kita tak membazir makanan.',st:'Bekas makanan',b:['Simpan dalam peti sejuk','Buang'],i:[['Lauk kari',0],['Tulang ayam',1],['Nasi yang masih elok',0],['Tisu kotor',1],['Buah potong',0],['Kulit udang',1]]}]},
+{t:'3:00 petang',h:'Waktu rehat',sky:3,prop:'rkampung',school:false,v:[
+{k:'p',q:'Atuk sedang tidur. Adik mahu bermain. Apa Adik buat?',ok:'Bertimbang rasa! Atuk dapat berehat.',st:'Buku lukisan',c:[
+['Main senyap-senyap, seperti melukis',1],
+['Main kereta mainan dengan bising',0,'Atuk penat dan perlu berehat. Pilih permainan yang senyap ya.'],
+['Kejutkan Atuk supaya main bersama',0,'Biar Atuk tidur dahulu. Nanti bila Atuk bangun, ajaklah dia.']]},
+{k:'p',q:'Di kampung tiada internet. Adik rasa bosan. Apa Adik buat?',ok:'Seronoknya permainan tradisional!',st:'Papan congkak',c:[
+['Ajak Nenek main congkak',1],
+['Merungut sepanjang hari',0,'Banyak permainan seronok tanpa internet. Cuba tanya Nenek!'],
+['Merajuk dan minta balik rumah',0,'Masa bersama Atuk dan Nenek sangat berharga. Jom cari aktiviti bersama.']]},
+{k:'p',q:'Adik terjumpa syiling Atuk di bawah kusyen. Apa Adik buat?',ok:'Jujur! Atuk usap kepala Adik.',st:'Syiling Atuk',c:[
+['Pulangkan kepada Atuk',1],
+['Simpan dalam poket sendiri',0,'Duit itu milik Atuk. Orang yang jujur disayangi Allah dan semua orang.'],
+['Sorok di tempat lain',0,'Pulangkan barang kepada pemiliknya. Itu sifat amanah.']]}]},
+{t:'5:00 petang',h:'Comel hilang!',sky:3,prop:'kampung',school:false,v:[
+{k:'p',q:'Sudah petang, tetapi Comel belum pulang. Apa Adik buat?',ok:'Bijak! Atuk akan bantu mencari.',st:'Lampu suluh',c:[
+['Beritahu Atuk dan cari bersama-sama',1],
+['Masuk ke dalam hutan seorang diri',0,'Hutan bahaya untuk kanak-kanak. Minta bantuan orang dewasa dahulu.'],
+['Menangis tanpa beritahu sesiapa',0,'Sedih itu biasa. Beritahu Atuk supaya kita boleh cari bersama.']]},
+{k:'u',q:'Bagaimana cara mencari Comel? Susun langkahnya.',hint:'Tanya Nenek dahulu, cari di sekitar rumah, panggil nama Comel, kemudian tunggu dengan sabar.',ok:'Teratur dan sabar! Itu cara yang betul.',st:'Loceng kucing',s:['Tanya Nenek bila nampak Comel','Cari di sekitar rumah','Panggil nama Comel','Tunggu dengan sabar']},
+{k:'p',q:'Jiran, Pak Ali, tanya kenapa Adik nampak sedih. Apa Adik buat?',ok:'Pak Ali pun bantu mencari!',st:'Topi Pak Ali',c:[
+['Beritahu dengan sopan dan minta tolong',1],
+['Buat tak dengar',0,'Pak Ali mahu membantu. Jawab dengan sopan, ramai yang boleh tolong.'],
+['Jawab dengan marah',0,'Walaupun kita sedih, kita tetap bercakap dengan baik.']]}]},
+{t:'7:30 malam',h:'Maghrib bersama Atuk',sky:4,prop:'rkampung',school:false,v:[
+{k:'p',q:'Atuk jadi imam solat Maghrib. Apa Adik buat?',ok:'Masya-Allah! Seronok solat berjemaah sekeluarga.',st:'Kopiah putih',c:[
+['Ikut solat berjemaah di belakang Atuk',1],
+['Sambung bermain di luar',0,'Waktu Maghrib sangat pendek. Jom solat bersama keluarga.'],
+['Solat sendiri dengan cepat',0,'Solat berjemaah dapat pahala lebih banyak. Jom ikut Atuk.']]},
+{k:'u',q:'Atuk ajak mengaji. Susun adabnya.',hint:'Wuduk dahulu, duduk sopan, buka Al-Quran dengan baik, kemudian baca perlahan.',ok:'Bacaan Adik semakin lancar!',st:'Rehal',s:['Ambil wuduk','Duduk dengan sopan','Buka Al-Quran dengan baik','Baca dengan perlahan dan teliti']},
+{k:'p',q:'Danial tersalah baca semasa mengaji. Apa Adik buat?',ok:'Kawan yang baik! Danial jadi lebih yakin.',st:'Bintang mengaji',c:[
+['Beri semangat kepada Danial',1],
+['Ketawakan Danial',0,'Semua orang sedang belajar. Ketawakan orang boleh buat dia malu dan sedih.'],
+['Beritahu semua orang Danial salah',0,'Kita tutup kesilapan kawan dan bantu dia, bukan malukan dia.']]}]},
+{t:'8:30 malam',h:'Comel pulang!',sky:4,prop:'serambi',school:false,v:[
+{k:'p',q:'Comel pulang, tetapi kakinya luka. Apa Adik buat?',ok:'Penyayang! Comel akan sembuh tidak lama lagi.',st:'Plaster',c:[
+['Beritahu Atuk dan rawat bersama',1],
+['Biarkan saja, nanti baik sendiri',0,'Luka perlu dirawat supaya tidak teruk. Minta bantuan Atuk.'],
+['Pegang kaki Comel kuat-kuat',0,'Comel akan rasa sakit. Biar orang dewasa merawatnya dengan lembut.']]},
+{k:'a',q:'Bantu Atuk sediakan peti kecemasan.',hint:'Peti kecemasan untuk merawat luka sahaja.',ok:'Peti kecemasan siap!',st:'Peti kecemasan',b:['Masuk peti kecemasan','Tidak perlu'],i:[['Plaster',0],['Gula-gula',1],['Kain kasa',0],['Mainan',1],['Ubat antiseptik',0],['Bantal',1]]},
+{k:'p',q:'Ada kelip-kelip berkelip di luar. Apa Adik buat?',ok:'Cantiknya! Biar kelip-kelip bebas di alamnya.',st:'Kelip-kelip',c:[
+['Tengok dan nikmati keindahannya',1],
+['Tangkap dan masukkan dalam botol',0,'Kelip-kelip boleh mati dalam botol. Biar dia bebas.'],
+['Pukul kelip-kelip dengan kayu',0,'Kelip-kelip makhluk Allah yang cantik. Kita jaga, bukan sakiti.']]}]},
+{t:'10:00 malam',h:'Tidur di rumah Atuk',sky:5,prop:'night',school:false,v:[
+{k:'p',q:'Rumah Atuk gelap dan Adik rasa takut. Apa Adik buat?',ok:'Berani! Allah sentiasa menjaga kita.',st:'Bantal Nenek',c:[
+['Baca doa dan beritahu Nenek',1],
+['Menjerit kuat-kuat',0,'Menjerit boleh mengejutkan semua orang. Beritahu Nenek dengan perlahan.'],
+['Sorok bawah selimut tanpa beritahu',0,'Kongsi perasaan dengan Nenek. Nenek boleh temankan Adik.']]},
+{k:'u',q:'Susun langkah sebelum tidur di rumah Atuk.',hint:'Gosok gigi, ambil wuduk, baca tiga Qul, kemudian doa tidur.',ok:'Selamat malam! Esok kita balik dengan hati gembira.',st:'Pelita',s:['Gosok gigi','Ambil wuduk','Baca tiga Qul','Baca doa tidur']},
+{k:'p',q:'Esok Adik balik ke rumah. Apa Adik buat?',ok:'Mengenang budi! Atuk dan Nenek peluk Adik.',st:'Hati Atuk',c:[
+['Peluk dan ucap terima kasih kepada Atuk dan Nenek',1],
+['Terus tidur tanpa berkata apa-apa',0,'Atuk dan Nenek sudah jaga Adik dengan baik. Ucap terima kasih ya.'],
+['Minta hadiah sebelum balik',0,'Kasih sayang Atuk dan Nenek sudah hadiah terbesar. Ucap terima kasih ya.']]}]}
+];
+// Siri 3: Ramadan dan Hari Raya
+const SC3=[
+{t:'5:00 pagi',h:'Bangun sahur',sky:5,prop:'sahur',school:false,v:[
+{k:'p',q:'Ibu kejutkan Adik untuk bersahur. Apa Adik buat?',ok:'Hebat! Sahur beri tenaga untuk berpuasa.',st:'Bulan Ramadan',c:[
+['Bangun walaupun masih mengantuk',1],
+['Tarik selimut dan tidur semula',0,'Sahur itu berkat dan beri tenaga sepanjang hari. Jom bangun.'],
+['Marah kepada Ibu',0,'Ibu kejutkan kerana sayang. Kita bangun dengan baik.']]},
+{k:'a',q:'Pilih makanan yang baik untuk sahur.',hint:'Nasi, kurma dan air beri tenaga lama. Gula-gula dan air bergas cepat buat dahaga.',ok:'Sahur yang sihat! Adik kuat berpuasa.',st:'Kurma',b:['Bagus untuk sahur','Kurang sesuai'],i:[['Nasi dan lauk',0],['Air bergas',1],['Kurma',0],['Gula-gula',1],['Air kosong',0],['Kerepek pedas',1]]},
+{k:'u',q:'Susun langkah bersahur.',hint:'Basuh muka, makan, minum, kemudian berniat sebelum Subuh.',ok:'Sahur yang teratur!',st:'Jam sahur',s:['Bangun dan basuh muka','Makan sahur bersama keluarga','Minum air secukupnya','Berniat puasa sebelum Subuh']}]},
+{t:'6:15 pagi',h:'Selepas Subuh',sky:0,prop:'bed',school:false,v:[
+{k:'p',q:'Selepas Subuh, Adik rasa dahaga. Apa Adik buat?',ok:'Jujur dan kuat! Adik sedang berlatih berpuasa.',st:'Hati jujur',c:[
+['Ingat sedang puasa, dan beritahu Ibu jika tak larat',1],
+['Minum senyap-senyap dan kata masih puasa',0,'Allah sentiasa melihat. Kalau tak larat, beritahu Ibu dengan jujur.'],
+['Marah-marah kerana dahaga',0,'Puasa mengajar kita bersabar. Tarik nafas dan bertenang.']]},
+{k:'p',q:'Ayah ajak membaca Al-Quran selepas Subuh. Apa Adik buat?',ok:'Masya-Allah! Ramadan bulan Al-Quran.',st:'Al-Quran',c:[
+['Baca bersama Ayah',1],
+['Kata "nanti, Adik nak main"',0,'Pahala membaca Al-Quran dalam bulan Ramadan sangat besar. Jom baca sedikit.'],
+['Baca sambil bergurau',0,'Kita baca Al-Quran dengan hormat dan tenang.']]},
+{k:'a',q:'Adakah perkara ini membatalkan puasa?',hint:'Makan dan minum dengan sengaja membatalkan puasa. Terlupa, mandi dan tidur tidak.',ok:'Pandai! Adik faham tentang puasa.',st:'Lampu Ramadan',b:['Batal puasa','Tidak batal'],i:[['Makan dengan sengaja',0],['Mandi',1],['Minum dengan sengaja',0],['Tidur',1],['Terlupa lalu makan',1],['Bau makanan',1]]}]},
+{t:'8:00 pagi',h:'Ke sekolah berpuasa',sky:1,prop:'board',school:true,v:[
+{k:'p',q:'Ravi makan di kantin di depan Adik. Apa Adik buat?',ok:'Hormat-menghormati! Itulah Malaysia.',st:'Kawan Ravi',c:[
+['Senyum dan berbual seperti biasa',1],
+['Marah dan suruh Ravi makan di tempat lain',0,'Ravi tidak berpuasa kerana agamanya berbeza. Kita hormati kawan kita.'],
+['Rampas makanan Ravi',0,'Itu milik Ravi. Kita yang berpuasa, kita yang bersabar.']]},
+{k:'p',q:'Mei Ling tanya kenapa Adik berpuasa. Apa Adik buat?',ok:'Terangkan dengan baik! Mei Ling faham sekarang.',st:'Kawan Mei Ling',c:[
+['Terangkan dengan baik dan mesra',1],
+['Kata "sibuklah kamu"',0,'Mei Ling ingin tahu. Terangkan dengan lembut, kita boleh saling memahami.'],
+['Buat-buat tak dengar',0,'Kawan bertanya kerana ambil berat. Jawablah dengan baik.']]},
+{k:'p',q:'Waktu rehat, Adik tidak makan. Apa Adik buat?',ok:'Masa rehat yang bermanfaat!',st:'Buku perpustakaan',c:[
+['Pergi ke perpustakaan dan baca buku',1],
+['Mengadu lapar sepanjang masa',0,'Puasa mengajar kita bersabar. Cari aktiviti yang seronok.'],
+['Tengok kawan makan sambil merungut',0,'Lebih baik kita buat aktiviti lain, seperti membaca.']]}]},
+{t:'11:00 pagi',h:'Penat dan dahaga',sky:2,prop:'friend',school:true,v:[
+{k:'p',q:'Adik rasa sangat penat. Apa Adik buat?',ok:'Bijak! Jaga diri itu penting.',st:'Tempat redup',c:[
+['Rehat dan beritahu Cikgu',1],
+['Bergaduh dengan kawan kerana marah',0,'Penat boleh buat kita cepat marah. Tarik nafas, rehat, dan beritahu Cikgu.'],
+['Berlari di padang yang panas',0,'Berlari di bawah panas buat kita lebih penat dan dahaga. Rehat di tempat redup.']]},
+{k:'a',q:'Semasa berpuasa, mana yang jimat tenaga?',hint:'Aktiviti yang tenang jimat tenaga. Berlari dan menjerit buang tenaga.',ok:'Bijak mengurus tenaga!',st:'Papan congkak kecil',b:['Jimat tenaga','Buang tenaga'],i:[['Baca buku',0],['Berlari di bawah panas',1],['Rehat di tempat redup',0],['Menjerit kuat',1],['Main congkak',0],['Bergusti dengan kawan',1]]},
+{k:'p',q:'Kawan mengejek "puasa budak-budak!" Apa Adik buat?',ok:'Sabar dan tenang! Itu orang yang kuat.',st:'Senyuman',c:[
+['Senyum dan tidak balas dengan kasar',1],
+['Balas dengan ejekan juga',0,'Bulan puasa melatih kita bersabar. Senyum saja.'],
+['Tolak kawan itu',0,'Bergaduh boleh mencederakan. Lebih baik bersabar dan beritahu Cikgu jika perlu.']]}]},
+{t:'3:00 petang',h:'Bazar Ramadan',sky:3,prop:'bazar',school:false,v:[
+{k:'p',q:'Banyak makanan di bazar. Adik mahu beli semuanya. Apa Adik buat?',ok:'Tak membazir! Allah suka orang yang bersederhana.',st:'Bazar Ramadan',c:[
+['Beli secukupnya sahaja',1],
+['Beli semua yang Adik nampak',0,'Makanan yang tak habis akan dibazirkan. Beli secukupnya ya.'],
+['Menangis kerana Ibu tak benarkan',0,'Ibu tahu apa yang cukup. Kita ikut nasihat Ibu.']]},
+{k:'u',q:'Susun adab membeli di bazar.',hint:'Beratur, beri salam, bayar dan tunggu baki, kemudian ucap terima kasih.',ok:'Pembeli yang beradab!',st:'Bekas air',s:['Beratur dengan sabar','Beri salam kepada peniaga','Bayar dan tunggu baki','Ucap terima kasih']},
+{k:'p',q:'Peniaga terlebih beri wang baki. Apa Adik buat?',ok:'Amanah! Peniaga itu doakan Adik.',st:'Syiling amanah',c:[
+['Pulangkan lebihan kepada peniaga',1],
+['Simpan diam-diam',0,'Wang itu milik peniaga. Orang yang amanah disayangi Allah.'],
+['Lari cepat-cepat',0,'Pulangkan lebihan itu. Kejujuran lebih berharga daripada wang.']]}]},
+{t:'6:00 petang',h:'Juadah berbuka',sky:4,prop:'kitchen',school:false,v:[
+{k:'p',q:'Ibu penat menyediakan juadah. Apa Adik buat?',ok:'Ringan tulang! Pahala membantu Ibu.',st:'Gelas air',c:[
+['Tolong susun kurma dan air',1],
+['Tengok TV sambil tunggu',0,'Ibu penat juga. Bantu sedikit, kerja jadi cepat siap.'],
+['Curi rasa makanan',0,'Kita sedang berpuasa. Sabar sedikit lagi, tak lama lagi waktu berbuka.']]},
+{k:'u',q:'Ibu minta Adik hantar juadah ke rumah jiran. Susun langkahnya.',hint:'Minta izin, bawa dengan berhati-hati, beri salam, kemudian serahkan.',ok:'Jiran gembira! Silaturahim semakin erat.',st:'Bekas juadah',s:['Minta izin Ibu','Bawa bekas dengan berhati-hati','Beri salam di pintu jiran','Serahkan juadah dan ucap selamat berbuka']},
+{k:'p',q:'Ibu masak lebih. Jiran tinggal seorang diri. Apa Adik cadangkan?',ok:'Murah hati! Berkongsi itu indah.',st:'Tudung saji',c:[
+['Kongsi juadah dengan jiran',1],
+['Simpan semua untuk diri sendiri',0,'Bersedekah makanan dalam bulan Ramadan sangat besar pahalanya.'],
+['Buang lebihan makanan',0,'Membazir tidak baik. Kongsi dengan orang lain lebih bermakna.']]}]},
+{t:'7:15 malam',h:'Waktu berbuka',sky:4,prop:'sahur',school:false,v:[
+{k:'u',q:'Azan Maghrib berkumandang. Susun langkah berbuka.',hint:'Dengar azan, baca doa, makan kurma dan minum, kemudian solat Maghrib.',ok:'Alhamdulillah! Berbuka yang penuh berkat.',st:'Doa berbuka',s:['Dengar azan Maghrib','Baca doa berbuka puasa','Makan kurma dan minum air','Solat Maghrib, kemudian sambung makan']},
+{k:'p',q:'Waktu berbuka tiba. Apa Adik buat?',ok:'Bersederhana! Perut pun selesa.',st:'Kurma emas',c:[
+['Makan sedikit dahulu dengan tenang',1],
+['Makan banyak-banyak dengan cepat',0,'Perut kosong perlu diisi perlahan-lahan. Makan dengan tenang.'],
+['Rebut makanan dengan adik',0,'Semua orang sudah berpuasa. Kita berkongsi dengan baik.']]},
+{k:'p',q:'Adik berjaya berpuasa penuh hari ini! Apa Adik buat?',ok:'Syukur! Allah sayang hamba yang bersyukur.',st:'Lencana puasa',c:[
+['Ucap Alhamdulillah dan bersyukur',1],
+['Menunjuk-nunjuk kepada kawan yang tak puasa penuh',0,'Setiap orang berusaha mengikut kemampuan. Kita bersyukur tanpa menunjuk-nunjuk.'],
+['Minta hadiah besar daripada Ayah',0,'Pahala puasa itu hadiah daripada Allah. Bersyukurlah.']]}]},
+{t:'8:30 malam',h:'Solat Terawih',sky:5,prop:'surau',school:false,v:[
+{k:'p',q:'Di masjid, kawan-kawan bermain semasa solat Terawih. Apa Adik buat?',ok:'Tenang dan khusyuk! Pahala Adik besar.',st:'Masjid',c:[
+['Ikut solat atau duduk diam',1],
+['Main kejar-kejar di belakang saf',0,'Bising semasa solat mengganggu jemaah. Duduk diam atau ikut solat.'],
+['Main telefon dengan bunyi kuat',0,'Bunyi telefon mengganggu orang yang solat. Simpan telefon ya.']]},
+{k:'a',q:'Adab di masjid: boleh atau tidak?',hint:'Di masjid kita tenang dan sopan.',ok:'Adik tahu adab di rumah Allah!',st:'Selipar tersusun',b:['Boleh','Tidak boleh'],i:[['Duduk dengan tenang',0],['Berlari dalam saf',1],['Bersalam dengan jemaah',0],['Bercakap dengan kuat',1],['Susun selipar',0],['Main telefon semasa solat',1]]},
+{k:'p',q:'Adik mengantuk selepas beberapa rakaat. Apa Adik buat?',ok:'Bagus! Ayah faham dan bangga Adik mencuba.',st:'Kopiah Terawih',c:[
+['Beritahu Ayah dengan perlahan dan duduk tenang',1],
+['Merengek dengan kuat',0,'Merengek mengganggu jemaah. Bisikkan kepada Ayah.'],
+['Tidur di tengah laluan orang',0,'Nanti orang tersadung. Duduk di tepi dan beritahu Ayah.']]}]},
+{t:'Malam 27',h:'Bulan bersedekah',sky:5,prop:'surau',school:false,v:[
+{k:'p',q:'Ada tabung masjid. Adik ada duit simpanan. Apa Adik buat?',ok:'Pemurah! Sedekah tidak mengurangkan harta.',st:'Tabung masjid',c:[
+['Masukkan sebahagian ke dalam tabung',1],
+['Simpan semua untuk beli mainan',0,'Sedikit sedekah pun besar pahalanya di bulan Ramadan.'],
+['Ambil duit dari tabung',0,'Duit tabung untuk masjid dan orang susah. Kita beri, bukan ambil.']]},
+{k:'a',q:'Mana satu sedekah?',hint:'Sedekah ialah perbuatan baik yang memberi kepada orang lain, termasuk senyuman.',ok:'Banyak cara untuk bersedekah!',st:'Senyuman ikhlas',b:['Sedekah','Bukan sedekah'],i:[['Senyum kepada orang',0],['Mengejek orang',1],['Kongsi makanan',0],['Ambil barang kawan',1],['Tolong angkat barang',0],['Tolak kawan',1]]},
+{k:'p',q:'Adik nampak pak cik tua kesusahan membawa barang. Apa Adik buat?',ok:'Murni! Pak cik itu berterima kasih.',st:'Tangan penolong',c:[
+['Beritahu Ayah dan bantu bersama',1],
+['Ketawakan pak cik itu',0,'Orang tua perlu dihormati dan dibantu, bukan diketawakan.'],
+['Buat tak nampak',0,'Membantu orang susah itu sedekah juga. Jom tolong.']]}]},
+{t:'Malam Raya',h:'Malam Raya',sky:5,prop:'raya',school:false,v:[
+{k:'p',q:'Ayah pasang pelita di halaman. Apa Adik buat?',ok:'Selamat dan seronok!',st:'Pelita',c:[
+['Tolong Ayah dan jauhi api',1],
+['Main api pelita seorang diri',0,'Api boleh membakar. Biar orang dewasa yang menyalakan pelita.'],
+['Main mercun',0,'Mercun berbahaya dan boleh mencederakan. Jauhi mercun ya.']]},
+{k:'a',q:'Persiapan Raya: tolong atau bahaya?',hint:'Kerja rumah yang ringan boleh dibantu. Api, mercun dan tangga tinggi berbahaya.',ok:'Rumah sudah sedia untuk Raya!',st:'Balang kuih',b:['Boleh tolong','Bahaya untuk budak'],i:[['Sapu rumah',0],['Nyalakan mercun',1],['Susun kuih dalam balang',0],['Panjat tangga tinggi seorang diri',1],['Lap meja',0],['Main api pelita seorang diri',1]]},
+{k:'p',q:'Takbir Raya berkumandang dari masjid. Apa Adik buat?',ok:'Allahu Akbar! Meriahnya malam Raya.',st:'Bedug',c:[
+['Ikut bertakbir bersama keluarga',1],
+['Pasang muzik kuat-kuat',0,'Malam Raya kita isi dengan takbir untuk membesarkan Allah.'],
+['Merungut kerana bising',0,'Takbir itu tanda syukur selepas sebulan berpuasa. Jom ikut bertakbir.']]}]},
+{t:'8:00 pagi Raya',h:'Pagi Hari Raya',sky:1,prop:'raya',school:false,v:[
+{k:'u',q:'Pagi Raya! Susun langkahnya.',hint:'Mandi sunat, pakai baju Raya, makan sedikit, kemudian solat Aidilfitri.',ok:'Selamat Hari Raya Aidilfitri!',st:'Baju Raya',s:['Mandi sunat Hari Raya','Pakai baju Raya','Makan sedikit sebelum solat','Pergi solat sunat Aidilfitri']},
+{k:'p',q:'Selepas solat Raya, keluarga berkumpul. Apa Adik buat?',ok:'Maaf zahir dan batin! Hati semua orang lapang.',st:'Ketupat',c:[
+['Salam, cium tangan dan minta maaf kepada Ibu dan Ayah',1],
+['Terus minta duit Raya',0,'Raya ialah masa bermaafan. Salam dan minta maaf dahulu.'],
+['Main dengan sepupu tanpa bersalam',0,'Bersalam dan bermaafan dahulu, kemudian baru bermain.']]},
+{k:'p',q:'Baju Raya Kakak nampak lebih cantik. Apa Adik buat?',ok:'Bersyukur! Baju Adik pun cantik.',st:'Songket',c:[
+['Bersyukur dengan baju sendiri',1],
+['Merajuk dan tak mahu pakai baju sendiri',0,'Ibu dan Ayah belikan dengan kasih sayang. Bersyukurlah.'],
+['Kata baju Kakak buruk',0,'Kata-kata itu menyakitkan hati Kakak. Puji Kakak, kita pun gembira.']]}]},
+{t:'11:00 pagi Raya',h:'Beraya',sky:2,prop:'raya',school:false,v:[
+{k:'p',q:'Mak Long beri sampul duit Raya. Apa Adik buat?',ok:'Beradab! Mak Long gembira.',st:'Sampul duit Raya',c:[
+['Ucap terima kasih dan simpan dahulu',1],
+['Buka sampul di depan Mak Long dan kira',0,'Lebih sopan kalau kita ucap terima kasih dan buka kemudian.'],
+['Minta lebih',0,'Kita bersyukur dengan apa yang diberi. Ucap terima kasih ya.']]},
+{k:'a',q:'Duit Raya Adik: guna dengan bijak.',hint:'Simpan, bersedekah dan beli barang berguna itu bijak. Membazir tidak.',ok:'Pandai mengurus duit!',st:'Tabung ayam',b:['Bijak','Membazir'],i:[['Simpan dalam tabung',0],['Beli mercun',1],['Sedekah sedikit',0],['Beli gula-gula banyak-banyak',1],['Beli buku cerita',0],['Hilangkan sampul',1]]},
+{k:'p',q:'Mei Ling dan Ravi datang ke rumah terbuka. Apa Adik buat?',ok:'Indahnya Raya bersama kawan! Kita semua anak Malaysia.',st:'Rumah terbuka',c:[
+['Sambut dengan mesra dan jamu kuih',1],
+['Main dengan sepupu saja',0,'Mereka tetamu kita. Sambut dan layan dengan baik.'],
+['Tanya kenapa mereka datang',0,'Rumah terbuka untuk semua. Sambut kawan dengan mesra.']]}]}
+];
+// Siri 4: Selamat Selalu
+const SC4=[
+{t:'8:00 pagi',h:'Bersiap ke pantai',sky:1,prop:'door',school:false,v:[
+{k:'a',q:'Hari keluarga ke pantai! Apa yang perlu dibawa?',hint:'Bawa barang yang melindungi diri. Barang mudah pecah atau mahal tinggal di rumah.',ok:'Beg pantai siap!',st:'Topi pantai',b:['Bawa','Tinggal di rumah'],i:[['Topi',0],['Pinggan kaca',1],['Botol air',0],['Mainan mahal',1],['Krim pelindung matahari',0],['Jaket keselamatan',0]]},
+{k:'p',q:'Sebelum keluar rumah, apa Adik bantu buat?',ok:'Bijak! Rumah selamat, elektrik pun jimat.',st:'Suis lampu',c:[
+['Tutup suis lampu dan kipas',1],
+['Biarkan semua suis terpasang',0,'Elektrik yang terpasang membazir dan boleh berbahaya. Tutup sebelum keluar.'],
+['Main dengan suis berkali-kali',0,'Suis bukan mainan. Tutup sekali sahaja ya.']]},
+{k:'p',q:'Ayah berhenti mengisi minyak. Adik mahu keluar dari kereta seorang diri. Apa Adik buat?',ok:'Selamat! Stesen minyak ada banyak kenderaan.',st:'Pam minyak',c:[
+['Tunggu dalam kereta bersama Ibu',1],
+['Buka pintu dan berlari ke kedai',0,'Kereta keluar masuk di stesen minyak. Tunggu dengan selamat bersama Ibu.'],
+['Main di tepi pam minyak',0,'Kawasan pam minyak berbahaya. Kita tunggu di dalam kereta.']]}]},
+{t:'9:30 pagi',h:'Melintas jalan',sky:1,prop:'jalan',school:false,v:[
+{k:'u',q:'Susun cara melintas jalan yang selamat.',hint:'Pegang tangan dahulu, berhenti, pandang kanan kiri kanan, kemudian lintas di lintasan belang.',ok:'Selamat sampai ke seberang!',st:'Lintasan belang',s:['Pegang tangan orang dewasa','Berhenti di tepi jalan','Pandang kanan, kiri, kanan semula','Lintas di lintasan belang']},
+{k:'p',q:'Lampu isyarat pejalan kaki berwarna merah. Apa Adik buat?',ok:'Patuh peraturan! Itu cara selamat.',st:'Lampu merah',c:[
+['Tunggu sehingga lampu hijau',1],
+['Lari melintas cepat-cepat',0,'Kereta masih bergerak bila lampu merah untuk kita. Tunggu lampu hijau.'],
+['Ikut orang lain yang melintas',0,'Walaupun orang lain melintas, kita patuh lampu isyarat.']]},
+{k:'p',q:'Bola Adik tergolek ke tengah jalan. Apa Adik buat?',ok:'Keselamatan diri lebih penting daripada bola!',st:'Bola merah',c:[
+['Minta tolong orang dewasa ambilkan',1],
+['Kejar bola ke tengah jalan',0,'Kereta mungkin tak nampak Adik. Bola boleh diganti, Adik tak boleh.'],
+['Tunggu di tengah jalan',0,'Tengah jalan sangat bahaya. Kembali ke tepi dan panggil orang dewasa.']]}]},
+{t:'10:30 pagi',h:'Di pantai',sky:2,prop:'pantai',school:false,v:[
+{k:'p',q:'Ombak besar. Sepupu ajak pergi ke air yang dalam. Apa Adik buat?',ok:'Bijak! Main di tepi lebih selamat.',st:'Ombak',c:[
+['Main di gigi air dekat Ibu dan Ayah',1],
+['Ikut ke air dalam',0,'Ombak besar boleh menarik kita jauh. Main di tepi bersama orang dewasa.'],
+['Berenang seorang diri lebih jauh',0,'Jangan berenang seorang diri. Mesti ada orang dewasa yang menjaga.']]},
+{k:'a',q:'Selamat atau bahaya di pantai?',hint:'Main dekat keluarga dan jaga diri itu selamat. Bendera merah bermaksud dilarang berenang.',ok:'Adik tahu cara selamat di pantai!',st:'Bendera pantai',b:['Selamat','Bahaya'],i:[['Main dekat ibu bapa',0],['Berenang di kawasan bendera merah',1],['Pakai jaket keselamatan',0],['Berenang seorang diri',1],['Pakai topi dan krim pelindung',0],['Pergi jauh dari keluarga',1]]},
+{k:'p',q:'Matahari sangat terik. Adik rasa pening. Apa Adik buat?',ok:'Bagus! Badan perlu rehat dan air.',st:'Payung pantai',c:[
+['Berteduh dan minum air',1],
+['Terus bermain di bawah matahari',0,'Panas terik boleh buat kita pengsan. Berteduh dan minum air ya.'],
+['Diam saja dan tak beritahu sesiapa',0,'Bila rasa tak sihat, beritahu Ibu atau Ayah segera.']]}]},
+{t:'12:00 tengah hari',h:'Berkelah di pantai',sky:2,prop:'pantai',school:false,v:[
+{k:'u',q:'Susun langkah berkelah.',hint:'Basuh tangan, baca doa, makan, kemudian kutip sampah.',ok:'Kenyang dan pantai kekal bersih!',st:'Bakul kelah',s:['Basuh tangan','Baca doa makan','Makan bersama keluarga','Kutip sampah sebelum pergi']},
+{k:'p',q:'Adik nampak obor-obor di atas pasir. Apa Adik buat?',ok:'Berhati-hati! Obor-obor boleh menyengat.',st:'Obor-obor',c:[
+['Jangan sentuh, dan beritahu Ayah',1],
+['Pegang dan tunjuk kepada kawan',0,'Obor-obor boleh menyengat walaupun di atas pasir. Jangan sentuh ya.'],
+['Pijak obor-obor itu',0,'Sengatan obor-obor sakit. Jauhi dan beritahu orang dewasa.']]},
+{k:'p',q:'Selepas makan, ada sampah plastik. Apa Adik buat?',ok:'Pantai bersih, penyu pun selamat!',st:'Penyu',c:[
+['Buang ke dalam tong sampah',1],
+['Tanam dalam pasir',0,'Plastik dalam pasir akan masuk ke laut dan membahayakan penyu.'],
+['Tinggal saja di atas tikar',0,'Angin boleh terbangkan sampah ke laut. Buang ke dalam tong ya.']]}]},
+{t:'2:00 petang',h:'Terpisah daripada keluarga',sky:3,prop:'pantai',school:false,v:[
+{k:'p',q:'Adik tak nampak Ibu dan Ayah. Apa Adik buat?',ok:'Tenang dan bijak! Keluarga cepat jumpa Adik.',st:'Pondok pengawal',c:[
+['Berhenti, jangan lari jauh, dan minta tolong pengawal pantai',1],
+['Lari ke sana sini mencari',0,'Kalau Adik terus bergerak, lebih susah keluarga cari. Berhenti dan minta tolong petugas.'],
+['Ikut orang yang tidak dikenali',0,'Jangan ikut orang asing. Cari petugas beruniform.']]},
+{k:'p',q:'Orang tak dikenali kata, "Mari ikut pak cik, pak cik tahu ibu kamu." Apa Adik buat?',ok:'Berani dan selamat! Adik buat pilihan yang betul.',st:'Wisel keselamatan',c:[
+['Kata TIDAK, jerit dan lari ke petugas',1],
+['Ikut kerana dia nampak baik',0,'Orang asing boleh berpura-pura baik. Jangan ikut, cari petugas beruniform.'],
+['Ambil gula-gula yang dia beri',0,'Jangan ambil apa-apa daripada orang asing. Kata tidak dan cari bantuan.']]},
+{k:'a',q:'Bila sesat, siapa yang boleh Adik minta tolong?',hint:'Minta tolong petugas beruniform atau ibu yang membawa anak. Jangan ikut orang asing yang mengajak.',ok:'Adik tahu siapa yang selamat!',st:'Lencana polis',b:['Boleh minta tolong','Jangan ikut'],i:[['Polis',0],['Orang asing yang ajak naik kereta',1],['Pengawal pantai beruniform',0],['Orang yang tawar gula-gula',1],['Ibu yang membawa anak-anak',0],['Orang yang suruh rahsiakan',1]]}]},
+{t:'4:00 petang',h:'Maklumat penting',sky:3,prop:'door',school:false,v:[
+{k:'p',q:'Nombor telefon siapa yang Adik patut hafal?',ok:'Bagus! Hafal nombor ibu bapa sangat penting.',st:'Telefon',c:[
+['Nombor telefon Ibu atau Ayah',1],
+['Nombor kedai mainan',0,'Bila kecemasan, kita perlu hubungi ibu bapa. Hafal nombor mereka ya.'],
+['Tak perlu hafal apa-apa',0,'Kalau sesat, nombor ibu bapa membantu orang menghubungi mereka.']]},
+{k:'p',q:'Berapakah nombor telefon kecemasan di Malaysia?',ok:'Betul! 999 untuk polis, bomba dan ambulans.',st:'999',c:[
+['999',1],
+['123',0,'Nombor kecemasan di Malaysia ialah 999. Hanya untuk kecemasan sebenar ya.'],
+['111',0,'Ingat ya, nombor kecemasan Malaysia ialah 999.']]},
+{k:'p',q:'Orang tak dikenali telefon dan tanya alamat rumah. Apa Adik buat?',ok:'Bijak! Maklumat rumah ialah rahsia keluarga.',st:'Kunci rumah',c:[
+['Jangan beri, dan panggil Ibu',1],
+['Beri alamat penuh',0,'Alamat rumah tak boleh diberi kepada orang yang tidak dikenali. Panggil Ibu.'],
+['Beritahu bahawa Adik seorang diri di rumah',0,'Jangan beritahu orang asing bahawa Adik seorang diri. Panggil orang dewasa.']]}]},
+{t:'5:00 petang',h:'Selamat di rumah',sky:3,prop:'kitchen',school:false,v:[
+{k:'p',q:'Ibu sedang memasak dan kuali sangat panas. Apa Adik buat?',ok:'Selamat! Jauhi dapur yang panas.',st:'Kuali',c:[
+['Tunggu jauh dari dapur',1],
+['Sentuh kuali untuk tengok',0,'Kuali panas boleh melecurkan tangan. Jauhi dapur ya.'],
+['Berlari-lari di dapur',0,'Dapur ada api dan barang panas. Jangan berlari di dapur.']]},
+{k:'p',q:'Adik terjumpa kotak mancis. Apa Adik buat?',ok:'Bijak! Mancis bukan mainan.',st:'Mancis',c:[
+['Beri kepada Ibu',1],
+['Cuba nyalakan',0,'Api boleh menyebabkan kebakaran. Serahkan mancis kepada orang dewasa.'],
+['Sorok dalam bilik',0,'Mancis berbahaya di tangan kanak-kanak. Beri kepada Ibu.']]},
+{k:'a',q:'Selamat atau bahaya di rumah?',hint:'Api, elektrik dan air tidak boleh dicampur dengan permainan.',ok:'Rumah selamat bila kita berhati-hati!',st:'Soket selamat',b:['Selamat','Bahaya'],i:[['Simpan mainan selepas main',0],['Main mancis',1],['Duduk jauh dari dapur panas',0],['Sentuh suis dengan tangan basah',1],['Beritahu Ibu jika bau gas',0],['Masukkan jari ke soket',1]]}]},
+{t:'6:00 petang',h:'Latihan kebakaran',sky:4,prop:'kitchen',school:false,v:[
+{k:'u',q:'Jika berlaku kebakaran, susun langkahnya.',hint:'Beritahu semua, keluar segera, tinggalkan barang, berkumpul di luar.',ok:'Semua keluar dengan selamat!',st:'Topi bomba',s:['Jerit "Api! Api!" untuk beritahu semua','Keluar dengan segera','Tinggalkan barang-barang','Berkumpul di luar dan orang dewasa telefon 999']},
+{k:'p',q:'Ada asap tebal. Apa Adik buat?',ok:'Betul! Udara lebih bersih di bawah.',st:'Asap',c:[
+['Merangkak rendah ke pintu keluar',1],
+['Berdiri dan berjalan biasa',0,'Asap naik ke atas. Merangkak rendah supaya tak terhidu asap.'],
+['Sorok bawah katil',0,'Jangan bersembunyi. Keluar segera supaya bomba mudah selamatkan kita.']]},
+{k:'p',q:'Jika baju terkena api, apa Adik buat?',ok:'Berhenti, jatuh dan guling! Api padam.',st:'Selimut api',c:[
+['Berhenti, jatuh dan berguling',1],
+['Berlari kuat-kuat',0,'Berlari buat api lebih marak. Berhenti, jatuh dan berguling.'],
+['Kibas baju dengan tangan',0,'Mengibas buat api lebih besar. Berhenti, jatuh dan berguling.']]}]},
+{t:'7:30 malam',h:'Pasar malam',sky:4,prop:'pasarmalam',school:false,v:[
+{k:'p',q:'Pasar malam sangat sesak. Apa Adik buat?',ok:'Selamat! Kita tidak terpisah.',st:'Belon',c:[
+['Pegang tangan Ayah sepanjang masa',1],
+['Jalan sendiri melihat gerai',0,'Di tempat sesak, mudah terpisah. Pegang tangan Ayah ya.'],
+['Berlari ke gerai mainan',0,'Berlari di tempat ramai boleh buat kita sesat. Pegang tangan Ayah.']]},
+{k:'p',q:'Orang asing tawar gula-gula percuma dan suruh ikut. Apa Adik buat?',ok:'Berani berkata tidak!',st:'Lampu gerai',c:[
+['Kata tidak dan beritahu Ayah',1],
+['Ikut kerana percuma',0,'Jangan ikut orang asing walaupun dia beri barang percuma. Beritahu Ayah.'],
+['Ambil dan makan terus',0,'Jangan ambil makanan daripada orang asing. Beritahu Ayah.']]},
+{k:'p',q:'Adik mahu mainan, tetapi Ayah kata tak cukup duit. Apa Adik buat?',ok:'Bersabar! Adik boleh menabung untuk lain kali.',st:'Tabung kecil',c:[
+['Faham dan bersabar',1],
+['Menangis sambil baring di lantai',0,'Ayah sudah terangkan. Kita bersabar dan boleh menabung.'],
+['Ambil mainan tanpa bayar',0,'Mengambil tanpa membayar itu mencuri. Kita bersabar ya.']]}]},
+{t:'8:30 malam',h:'Di dalam lif',sky:5,prop:'lif',school:false,v:[
+{k:'u',q:'Susun cara selamat menaiki lif.',hint:'Tunggu orang keluar, masuk dan berdiri di tepi, tekan butang, kemudian keluar berhati-hati.',ok:'Selamat sampai ke tingkat rumah!',st:'Butang lif',s:['Tunggu orang keluar dahulu','Masuk dan berdiri di tepi','Tekan butang tingkat','Keluar dengan berhati-hati']},
+{k:'p',q:'Pintu lif sedang tertutup. Apa Adik buat?',ok:'Selamat! Tunggu lif yang seterusnya.',st:'Pintu lif',c:[
+['Tunggu lif seterusnya',1],
+['Tahan pintu dengan tangan',0,'Tangan boleh tersepit. Tunggu lif yang seterusnya.'],
+['Lompat masuk cepat-cepat',0,'Melompat ke dalam lif yang menutup sangat bahaya. Tunggu dengan sabar.']]},
+{k:'p',q:'Lif tiba-tiba berhenti. Apa Adik buat?',ok:'Tenang! Bantuan akan datang.',st:'Loceng kecemasan',c:[
+['Bertenang dan tekan butang loceng kecemasan',1],
+['Lompat-lompat dalam lif',0,'Melompat boleh merosakkan lif. Bertenang dan tekan loceng kecemasan.'],
+['Cuba buka pintu dengan tangan',0,'Jangan buka pintu lif sendiri. Tekan loceng kecemasan dan tunggu.']]}]},
+{t:'9:00 malam',h:'Selamat di internet',sky:5,prop:'desk',school:false,v:[
+{k:'p',q:'Orang tak dikenali hantar mesej dan ajak berjumpa. Apa Adik buat?',ok:'Bijak! Ibu dan Ayah akan bantu.',st:'Perisai internet',c:[
+['Jangan balas dan beritahu Ibu atau Ayah',1],
+['Setuju untuk berjumpa',0,'Orang di internet mungkin bukan seperti yang dia kata. Beritahu Ibu atau Ayah.'],
+['Rahsiakan daripada semua orang',0,'Mesej yang pelik mesti diberitahu kepada ibu bapa. Adik tidak salah.']]},
+{k:'a',q:'Boleh dikongsi di internet atau rahsia?',hint:'Maklumat peribadi seperti alamat, sekolah, nombor telefon dan kata laluan mesti dirahsiakan.',ok:'Adik pandai menjaga maklumat diri!',st:'Kunci rahsia',b:['Boleh dikongsi','Rahsia peribadi'],i:[['Haiwan kegemaran',0],['Alamat rumah',1],['Warna kegemaran',0],['Kata laluan',1],['Lukisan Adik (dengan izin Ibu)',0],['Nombor telefon',1]]},
+{k:'p',q:'Satu permainan minta nombor telefon Ibu. Apa Adik buat?',ok:'Bagus! Sentiasa tanya ibu bapa dahulu.',st:'Tablet selamat',c:[
+['Tanya Ibu dahulu',1],
+['Terus taip nombor Ibu',0,'Maklumat keluarga tidak boleh diberi sesuka hati. Tanya Ibu dahulu.'],
+['Taip nombor rekaan',0,'Lebih baik berhenti dan tanya Ibu.']]}]},
+{t:'10:00 malam',h:'Badan saya, hak saya',sky:5,prop:'night',school:false,v:[
+{k:'p',q:'Ada orang suruh Adik rahsiakan sesuatu yang buat Adik rasa takut. Apa Adik buat?',ok:'Berani bercerita! Adik tidak salah, dan Ibu akan melindungi Adik.',st:'Perisai berani',c:[
+['Beritahu Ibu, Ayah atau Cikgu',1],
+['Simpan rahsia itu',0,'Rahsia yang buat kita takut atau sedih mesti diberitahu kepada orang dewasa yang dipercayai. Adik tidak salah.'],
+['Diam dan sedih seorang diri',0,'Adik tak perlu tanggung seorang diri. Cerita kepada Ibu, Ayah atau Cikgu.']]},
+{k:'p',q:'Sebelum tidur, Ibu tanya tentang hari Adik. Apa Adik buat?',ok:'Seronok bercerita! Ibu sentiasa sedia mendengar.',st:'Buku harian',c:[
+['Ceritakan apa yang berlaku hari ini',1],
+['Kata "tak ada apa-apa" dan terus tidur',0,'Ibu suka dengar cerita Adik. Ceritakan yang seronok dan yang susah.'],
+['Marah kerana Ibu bertanya',0,'Ibu bertanya kerana sayang. Jawab dengan baik ya.']]},
+{k:'u',q:'Susun langkah sebelum tidur.',hint:'Kemas mainan, gosok gigi, ambil wuduk, kemudian baca doa tidur.',ok:'Hari yang selamat! Selamat malam.',st:'Lampu tidur',s:['Kemas mainan','Gosok gigi','Ambil wuduk','Baca doa tidur']}]}
+];
+// Siri 5: Jiran dan Kawan Malaysia
+const SC5=[
+{t:'8:00 pagi',h:'Jiran baharu',sky:1,prop:'taman',school:false,v:[
+{k:'p',q:'Keluarga Mei Ling baru berpindah ke sebelah rumah. Apa Adik buat?',ok:'Mesra! Jiran baharu rasa dialu-alukan.',st:'Rumah jiran',c:[
+['Senyum dan ucap selamat pagi',1],
+['Sorok di belakang pintu',0,'Jiran baharu belum kenal sesiapa. Senyuman Adik buat mereka gembira.'],
+['Ketawakan barang-barang mereka',0,'Kita hormati jiran. Sambut mereka dengan mesra.']]},
+{k:'u',q:'Ibu ajak hantar kuih alu-aluan. Susun langkahnya.',hint:'Minta izin, bawa bersama Ibu, ketuk dan ucap salam, kemudian perkenalkan diri.',ok:'Persahabatan baharu bermula!',st:'Kuih alu-aluan',s:['Minta izin Ibu','Bawa kuih bersama Ibu','Ketuk pintu dan ucap selamat pagi','Perkenalkan diri dengan sopan']},
+{k:'p',q:'Mei Ling bercakap bahasa Cina dengan ibunya. Apa Adik buat?',ok:'Hormat! Malaysia kaya dengan bahasa.',st:'Kamus kecil',c:[
+['Hormati dan minta dia ajar satu perkataan',1],
+['Ajuk cara dia bercakap',0,'Mengajuk boleh menyakitkan hati. Kita hormati bahasa kawan.'],
+['Kata bahasa itu pelik',0,'Setiap bahasa istimewa. Belajar satu perkataan, seronok!']]}]},
+{t:'10:00 pagi',h:'Gotong-royong taman',sky:2,prop:'taman',school:false,v:[
+{k:'a',q:'Gotong-royong! Kerja mana yang sesuai untuk kanak-kanak?',hint:'Kerja ringan untuk kanak-kanak. Mesin, pokok tinggi dan batu berat untuk orang dewasa.',ok:'Taman bersih bila semua membantu!',st:'Penyapu lidi',b:['Kerja kanak-kanak','Kerja orang dewasa'],i:[['Kutip daun kering',0],['Potong rumput dengan mesin',1],['Siram pokok bunga',0],['Panjat pokok tinggi',1],['Agih air minuman',0],['Angkat batu besar',1]]},
+{k:'p',q:'Seorang kawan duduk bermain telefon semasa gotong-royong. Apa Adik buat?',ok:'Ajakan yang baik! Kawan pun ikut membantu.',st:'Sarung tangan',c:[
+['Ajak dia membantu dengan baik',1],
+['Marah dan jerit kepadanya',0,'Ajak dengan baik lebih berkesan daripada marah.'],
+['Ikut duduk main telefon',0,'Gotong-royong seronok bila semua membantu. Jom ajak kawan.']]},
+{k:'p',q:'Uncle Lim nampak penat. Apa Adik buat?',ok:'Prihatin! Uncle Lim berterima kasih.',st:'Air sejuk',c:[
+['Beri Uncle Lim air minuman',1],
+['Buat tak nampak',0,'Membantu jiran yang penat itu amalan mulia.'],
+['Ketawakan Uncle Lim',0,'Orang tua perlu dihormati. Bantu dia, bukan ketawakan.']]}]},
+{t:'12:00 tengah hari',h:'Bermain di taman',sky:2,prop:'taman',school:false,v:[
+{k:'p',q:'Ramai kanak-kanak menunggu giliran buaian. Apa Adik buat?',ok:'Adil! Semua dapat bermain.',st:'Buaian',c:[
+['Beratur dan bergilir',1],
+['Main lama-lama tanpa beri giliran',0,'Kawan lain pun mahu bermain. Bergilir itu adil.'],
+['Tolak kawan dari buaian',0,'Menolak boleh mencederakan. Beratur dan tunggu giliran.']]},
+{k:'p',q:'Sepupu Ravi baru datang dan kurang fasih Bahasa Melayu. Apa Adik buat?',ok:'Kawan baharu! Bahasa tidak menghalang persahabatan.',st:'Kawan baharu',c:[
+['Cakap perlahan dan ajak dia bermain',1],
+['Tinggalkan dia kerana susah faham',0,'Cakap perlahan dan guna isyarat. Bermain tidak perlu banyak kata-kata.'],
+['Ketawakan cara dia bercakap',0,'Semua orang sedang belajar. Bantu dia, jangan ketawakan.']]},
+{k:'p',q:'Adik terlanggar kawan sehingga dia jatuh. Apa Adik buat?',ok:'Bertanggungjawab! Kawan Adik pun tersenyum semula.',st:'Plaster bintang',c:[
+['Minta maaf dan tolong dia bangun',1],
+['Lari supaya tak kena marah',0,'Bila tersilap, kita minta maaf dan bantu. Itu tanda anak yang berani.'],
+['Kata dia yang salah',0,'Bercakap benar walaupun tersilap. Minta maaf ya.']]}]},
+{t:'2:00 petang',h:'Melawat rumah Ravi',sky:3,prop:'rj',school:false,v:[
+{k:'p',q:'Sampai di pintu rumah Ravi. Ada kasut tersusun di luar. Apa Adik buat?',ok:'Beradab! Ikut adat tuan rumah.',st:'Kasut tersusun',c:[
+['Tanggal kasut dan susun',1],
+['Masuk terus dengan kasut',0,'Banyak rumah di Malaysia tidak membenarkan kasut di dalam. Tanggal dan susun ya.'],
+['Campak kasut di tangga',0,'Susun kasut dengan kemas, tuan rumah pun senang.']]},
+{k:'p',q:'Adik nampak tempat sembahyang keluarga Ravi. Apa Adik buat?',ok:'Hormat! Kita hormati agama orang lain.',st:'Hormat',c:[
+['Hormati dan jangan sentuh',1],
+['Ketawakan dan tunjuk-tunjuk',0,'Setiap keluarga ada cara beribadat. Kita hormati, seperti kita mahu orang hormati kita.'],
+['Ambil barang di situ untuk bermain',0,'Barang itu penting bagi keluarga Ravi. Jangan sentuh ya.']]},
+{k:'p',q:'Ibu Ravi hidangkan kuih muruku. Apa Adik buat?',ok:'Sopan! Ibu Ravi gembira.',st:'Muruku',c:[
+['Ucap terima kasih dan rasa sedikit',1],
+['Kata "tak sedap" sebelum rasa',0,'Rasa dahulu dan ucap terima kasih. Itu tanda menghargai.'],
+['Ambil semua tanpa bertanya',0,'Ambil sedikit dan kongsi dengan yang lain.']]}]},
+{t:'Tahun Baru Cina',h:'Rumah terbuka Mei Ling',sky:3,prop:'rjcny',school:false,v:[
+{k:'p',q:'Mei Ling beri limau mandarin. Apa Adik buat?',ok:'Sopan! Mei Ling gembira.',st:'Limau mandarin',c:[
+['Terima dengan dua tangan dan ucap terima kasih',1],
+['Rampas dengan sebelah tangan',0,'Menerima dengan dua tangan tanda hormat. Ucap terima kasih ya.'],
+['Kata tak mahu kerana masam',0,'Hadiah diberi dengan kasih sayang. Terima dengan baik.']]},
+{k:'p',q:'Apa ucapan yang sesuai kepada keluarga Mei Ling?',ok:'Gong Xi Fa Cai! Keluarga Mei Ling tersenyum.',st:'Tanglung merah',c:[
+['Selamat Tahun Baru Cina',1],
+['Kata perayaan itu pelik',0,'Setiap perayaan istimewa bagi yang menyambutnya. Ucapkan selamat dengan mesra.'],
+['Tak cakap apa-apa',0,'Ucapan selamat buat kawan rasa dihargai.']]},
+{k:'p',q:'Auntie Mei beri angpau. Apa Adik buat?',ok:'Beradab! Simpan dengan baik.',st:'Angpau',c:[
+['Ucap terima kasih dan beri kepada Ibu untuk disimpan',1],
+['Buka dan kira di depan Auntie',0,'Lebih sopan kalau kita ucap terima kasih dan buka kemudian.'],
+['Minta lebih',0,'Kita bersyukur dengan apa yang diberi.']]}]},
+{t:'Deepavali',h:'Pesta cahaya Ravi',sky:4,prop:'rjdeep',school:false,v:[
+{k:'p',q:'Ravi tunjuk kolam, lukisan warna-warni di lantai. Apa Adik buat?',ok:'Cantiknya! Ravi bangga dengan kolamnya.',st:'Kolam',c:[
+['Puji dan berjalan di tepi',1],
+['Pijak kolam itu',0,'Kolam dibuat dengan susah payah. Kita jaga dan puji.'],
+['Kata lukisan itu buruk',0,'Kata-kata itu menyakitkan hati. Puji usaha kawan.']]},
+{k:'u',q:'Susun adab melawat rumah terbuka Deepavali.',hint:'Ucap salam, tanggal kasut, ucap selamat, kemudian terima kasih sebelum balik.',ok:'Tetamu yang beradab!',st:'Pelita minyak',s:['Ucap salam kepada tuan rumah','Tanggal kasut','Ucap Selamat Hari Deepavali','Ucap terima kasih sebelum balik']},
+{k:'p',q:'Ada pelita minyak yang menyala. Apa Adik buat?',ok:'Selamat! Cahaya itu cantik dilihat dari jauh.',st:'Bunga api kertas',c:[
+['Tengok dari jauh, jangan sentuh',1],
+['Tiup pelita sampai padam',0,'Pelita itu sebahagian perayaan. Jangan sentuh atau tiup.'],
+['Main dengan api pelita',0,'Api boleh membakar. Tengok dari jauh ya.']]}]},
+{t:'Pesta Kaamatan',h:'Kawan dari Sabah',sky:2,prop:'kaamatan',school:false,v:[
+{k:'p',q:'Jenny dari Sabah bercerita tentang Pesta Kaamatan. Apa Adik buat?',ok:'Seronok belajar budaya kawan!',st:'Topi siung',c:[
+['Dengar dan tanya dengan minat',1],
+['Kata "tak pernah dengar, mesti tak penting"',0,'Malaysia ada banyak budaya. Dengar dan belajar, banyak yang menarik!'],
+['Tukar topik kepada diri sendiri',0,'Dengar dahulu cerita kawan, kemudian baru giliran kita.']]},
+{k:'p',q:'Jenny pakai pakaian tradisional Kadazan. Apa Adik buat?',ok:'Puji yang ikhlas! Jenny tersenyum lebar.',st:'Manik Kadazan',c:[
+['Puji pakaiannya cantik',1],
+['Ketawakan pakaiannya',0,'Pakaian tradisional ialah kebanggaan keluarga. Puji dengan ikhlas.'],
+['Tarik manik pada bajunya',0,'Nanti pakaian rosak. Tengok dan puji sahaja.']]},
+{k:'p',q:'Jenny tersilap sebut satu perkataan Melayu. Apa Adik buat?',ok:'Kawan yang membantu!',st:'Buku cerita Sabah',c:[
+['Bantu dengan sopan',1],
+['Ketawakan dengan kuat',0,'Semua orang pernah tersilap. Bantu kawan dengan baik.'],
+['Ajuk sebutannya',0,'Mengajuk menyakitkan hati. Bantu dengan lembut.']]}]},
+{t:'31 Ogos',h:'Hari Kebangsaan',sky:2,prop:'dataran',school:true,v:[
+{k:'u',q:'Perhimpunan Hari Kebangsaan. Susun langkahnya.',hint:'Berdiri tegak, nyanyi Negaraku, kibar bendera, kemudian laung Merdeka.',ok:'Merdeka! Bangga menjadi anak Malaysia.',st:'Jalur Gemilang',s:['Berdiri tegak apabila Negaraku dimainkan','Nyanyi Negaraku bersama-sama','Kibarkan Jalur Gemilang','Laung "Merdeka!"']},
+{k:'p',q:'Bendera kecil Adik jatuh ke tanah. Apa Adik buat?',ok:'Sayang negara! Bendera kita dihormati.',st:'Bendera kecil',c:[
+['Kutip dan bersihkan',1],
+['Pijak bendera itu',0,'Jalur Gemilang lambang negara kita. Kita jaga dan hormati.'],
+['Biarkan saja',0,'Kutip bendera dan simpan dengan baik.']]},
+{k:'p',q:'Dalam perarakan, kawan-kawan dari pelbagai kaum berarak bersama. Apa Adik buat?',ok:'Bersatu! Inilah semangat Malaysia.',st:'Merdeka',c:[
+['Berarak bersama-sama dengan gembira',1],
+['Mahu berarak dengan kaum sendiri sahaja',0,'Kita semua anak Malaysia. Bersama-sama lebih kuat.'],
+['Tolak kawan supaya ke depan',0,'Berarak dengan tertib dan bersama-sama.']]}]},
+{t:'4:00 petang',h:'Jiran yang baik',sky:3,prop:'taman',school:false,v:[
+{k:'p',q:'Auntie Mei sakit. Ibu masak bubur. Apa Adik buat?',ok:'Jiran yang prihatin! Auntie Mei cepat sembuh.',st:'Mangkuk bubur',c:[
+['Tolong Ibu hantar bubur',1],
+['Kata "biarlah, bukan keluarga kita"',0,'Jiran sudah seperti keluarga. Membantu jiran yang sakit itu mulia.'],
+['Main di luar tanpa peduli',0,'Bantu Ibu sedikit, Auntie Mei pasti gembira.']]},
+{k:'a',q:'Jiran yang baik atau tidak baik?',hint:'Jiran yang baik menegur, membantu dan menjaga ketenteraman.',ok:'Adik jiran yang terbaik!',st:'Pagar mesra',b:['Jiran yang baik','Tidak baik'],i:[['Senyum dan tegur',0],['Buang sampah ke rumah jiran',1],['Pinjam dan pulangkan barang',0],['Buat bising waktu malam',1],['Bantu jiran yang sakit',0],['Letak basikal di depan pagar jiran',1]]},
+{k:'p',q:'Sudah malam. Adik mahu bermain gendang. Apa Adik buat?',ok:'Bertimbang rasa! Jiran boleh berehat.',st:'Gendang kecil',c:[
+['Main perlahan atau esok sahaja',1],
+['Main kuat-kuat',0,'Jiran mungkin sedang berehat atau tidur. Main esok ya.'],
+['Main di luar rumah jiran',0,'Bunyi kuat waktu malam mengganggu jiran. Simpan untuk esok.']]}]},
+{t:'5:00 petang',h:'Kejadian di laman jiran',sky:3,prop:'taman',school:false,v:[
+{k:'p',q:'Bola Adik masuk ke laman Uncle Lim. Apa Adik buat?',ok:'Beradab! Uncle Lim beri bola semula.',st:'Bola biru',c:[
+['Minta izin Uncle Lim untuk ambil',1],
+['Panjat pagar dan ambil sendiri',0,'Laman jiran milik jiran. Minta izin dahulu.'],
+['Tinggalkan saja dan beli baru',0,'Minta izin untuk ambil. Tak perlu membazir.']]},
+{k:'p',q:'Adik terpecahkan pasu bunga jiran. Apa Adik buat?',ok:'Jujur! Uncle Lim maafkan Adik.',st:'Pasu bunga',c:[
+['Mengaku dan minta maaf',1],
+['Lari dan sorok',0,'Mengaku silap tanda berani. Jiran lebih hormat orang yang jujur.'],
+['Salahkan kucing',0,'Bercakap benar walaupun susah. Minta maaf ya.']]},
+{k:'p',q:'Kucing jiran masuk ke laman rumah Adik. Apa Adik buat?',ok:'Penyayang! Kucing selamat pulang.',st:'Kucing jiran',c:[
+['Jangan sakiti, dan beritahu jiran',1],
+['Baling selipar kepada kucing',0,'Kucing juga makhluk Allah. Jangan sakiti, beritahu jiran.'],
+['Kurung kucing itu',0,'Kucing itu milik jiran. Beritahu mereka.']]}]},
+{t:'8:00 malam',h:'Malam kebudayaan',sky:4,prop:'dataran',school:false,v:[
+{k:'u',q:'Susun adab menonton persembahan.',hint:'Datang awal, duduk di tempat, tonton dengan senyap, kemudian tepuk tangan.',ok:'Penonton yang beradab!',st:'Pentas',s:['Datang awal','Duduk di tempat yang disediakan','Tonton dengan senyap','Tepuk tangan selepas persembahan']},
+{k:'p',q:'Ada persembahan tarian singa dan tarian India. Apa Adik buat?',ok:'Menghargai budaya! Malaysia memang istimewa.',st:'Tarian singa',c:[
+['Tonton dengan hormat dan tepuk tangan',1],
+['Jerit "tak best!"',0,'Penari sudah berlatih lama. Hargai persembahan mereka.'],
+['Main kejar-kejar di depan pentas',0,'Itu mengganggu penonton dan penari. Duduk dan tonton ya.']]},
+{k:'p',q:'Ada kawan mengejek kaum lain. Apa Adik buat?',ok:'Berani berkata benar! Kita semua kawan.',st:'Tangan bersatu',c:[
+['Tegur dengan baik: "Kita semua kawan"',1],
+['Ikut ketawa',0,'Mengejek kaum lain menyakitkan hati. Tegur dengan baik.'],
+['Ejek kaum dia pula',0,'Membalas ejekan buat keadaan lebih teruk. Tegur dengan baik.']]}]},
+{t:'10:00 malam',h:'Kita semua kawan',sky:5,prop:'night',school:false,v:[
+{k:'p',q:'Sebelum tidur, Adik berdoa. Siapa Adik doakan?',ok:'Hati yang luas! Doa yang baik untuk semua.',st:'Doa',c:[
+['Keluarga, jiran dan kawan-kawan',1],
+['Diri sendiri sahaja',0,'Mendoakan orang lain itu amalan yang mulia. Doakan semua.'],
+['Tak perlu berdoa',0,'Doa sebelum tidur buat hati tenang.']]},
+{k:'p',q:'Ibu tanya apa yang Adik belajar dari jiran dan kawan. Apa jawapan Adik?',ok:'Tepat sekali! Kita berbeza, tetapi tetap bersaudara.',st:'Peta Malaysia',c:[
+['Kita boleh berkawan dengan semua orang',1],
+['Berkawan dengan yang sama sahaja',0,'Malaysia indah kerana kita berbeza dan tetap bersatu.'],
+['Tak belajar apa-apa',0,'Cuba fikir semula, banyak yang Adik belajar hari ini!']]},
+{k:'u',q:'Susun langkah sebelum tidur.',hint:'Kemas mainan, gosok gigi, ambil wuduk, kemudian baca doa tidur.',ok:'Tamat Siri 5! Selamat malam, anak Malaysia.',st:'Bintang Malaysia',s:['Kemas mainan','Gosok gigi','Ambil wuduk','Baca doa tidur']}]}
+];
+
+const DECOR=[[5,'Poster ABC'],[20,'Lampu bintang'],[40,'Permaidani bulat'],[70,'Rak buku'],[100,'Pokok bunga'],[140,'Kucing Comel'],[190,'Roket mainan'],[250,'Langsir pelangi']];
+const SERIES=[{n:'Hari Persekolahan',sc:SC},{n:'Hujung Minggu di Kampung Atuk',sc:SC2},{n:'Ramadan dan Hari Raya',sc:SC3},{n:'Selamat Selalu',sc:SC4},{n:'Jiran dan Kawan Malaysia',sc:SC5}];
+const NSTK=SERIES.filter(x=>x.sc).length*36;
+const SKY=[['#ffc9a0','#ffecd6','#ffb36b'],['#bfe4ff','#eaf6ff','#ffd56b'],['#7cc8ff','#d8f0ff','#ffd23f'],['#9fd3ff','#fff1c9','#ffc531'],['#3d3f7a','#c9a2c8','#ffcf7a'],['#121a3c','#2c3866','#f4f1c9']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const starSvg=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${on?'#ffc531':'none'}" stroke="${on?'#c98a00':'#9aa1b8'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const AV=[{g:0,skin:'#f1c7a0',hair:'#2a1d17',pj:['#9fd0ff','#5aa0e6'],cap:0},{g:0,skin:'#c98f62',hair:'#111',pj:['#b8e6a8','#5aa957'],cap:1},{g:1,skin:'#f1c7a0',tud:'#f2f2f2',pj:['#ffb4c8','#ff8fae']},{g:1,skin:'#c98f62',tud:'#ff8fb3',pj:['#d9c2ff','#9f7ae0']}];
+function fig(x,y,s,o){const g=o.skirt;return `<g transform="translate(${x},${y}) scale(${s})">
+<ellipse cx="0" cy="98" rx="26" ry="5" fill="#000" opacity=".12"/>
+<rect x="-14" y="62" width="11" height="34" rx="5" fill="${g?o.skin:o.bot}"/><rect x="3" y="62" width="11" height="34" rx="5" fill="${g?o.skin:o.bot}"/>
+${g?`<path d="M-24 30 Q0 22 24 30 L28 ${o.long?94:84} Q0 ${o.long?100:92} -28 ${o.long?94:84}Z" fill="${o.bot}"/>`:''}
+<rect x="-20" y="24" width="40" height="${g?34:44}" rx="12" fill="${o.top}" stroke="#d9dce8" stroke-width="1"/>
+<rect x="-30" y="28" width="11" height="30" rx="5" fill="${o.top}" stroke="#d9dce8" ${o.wave?'transform="rotate(150 -24 30)"':''}/><rect x="19" y="28" width="11" height="30" rx="5" fill="${o.top}" stroke="#d9dce8"/>
+${o.head==='tud'?`<path d="M-24 2 Q-24 -26 0 -26 Q24 -26 24 2 L26 34 Q0 42 -26 34Z" fill="${o.hc}" stroke="#d0d4e2"/>`:''}
+<circle cx="0" cy="2" r="19" fill="${o.skin}"/>
+${o.head==='hair'||o.head==='cap'||o.head==='kop'?`<path d="M-19 0 Q-18 -20 0 -20 Q18 -20 19 0 Q10 -9 0 -9 Q-10 -9 -19 0Z" fill="${o.hc}"/>`:''}
+${o.head==='kop'?`<path d="M-17 -8 Q-17 -24 0 -24 Q17 -24 17 -8Z" fill="#fff" stroke="#d0d4e2"/><rect x="-18" y="-10" width="36" height="5" rx="2" fill="#fff" stroke="#d0d4e2"/>`:''}${o.beard?`<path d="M-14 10 Q0 34 14 10 Q8 18 0 18 Q-8 18 -14 10Z" fill="#f2f2f2"/>`:''}${o.head==='cap'?`<path d="M-17 -8 Q-17 -24 0 -24 Q17 -24 17 -8Z" fill="#1d2440"/><rect x="-18" y="-10" width="36" height="5" rx="2" fill="#1d2440"/>`:''}
+${o.head==='pig'?`<path d="M-19 2 Q-18 -20 0 -20 Q18 -20 19 2 Q10 -8 0 -8 Q-10 -8 -19 2Z" fill="${o.hc}"/><circle cx="-21" cy="-4" r="7" fill="${o.hc}"/><circle cx="21" cy="-4" r="7" fill="${o.hc}"/><circle cx="-17" cy="-9" r="2.5" fill="#e0625a"/><circle cx="17" cy="-9" r="2.5" fill="#e0625a"/>`:''}
+${o.sleep?`<path d="M-10 3 q3 3 6 0 M4 3 q3 3 6 0" stroke="#1d2440" stroke-width="2" fill="none"/>`:`<circle cx="-7" cy="3" r="2.4" fill="#1d2440"/><circle cx="7" cy="3" r="2.4" fill="#1d2440"/>`}
+${o.glasses?`<circle cx="-7" cy="3" r="6" fill="none" stroke="#6b5a4a" stroke-width="1.6"/><circle cx="7" cy="3" r="6" fill="none" stroke="#6b5a4a" stroke-width="1.6"/><path d="M-1 3h2" stroke="#6b5a4a" stroke-width="1.6"/>`:''}
+${o.mus?`<path d="M-7 9 q7 -3 14 0" stroke="#1d2440" stroke-width="2.5" fill="none"/>`:''}
+<path d="M-6 ${o.mus?12:10} Q0 ${o.mus?16:15} 6 ${o.mus?12:10}" stroke="#1d2440" stroke-width="2" fill="none" stroke-linecap="round"/>
+<circle cx="-12" cy="9" r="3" fill="#ff9aa2" opacity=".6"/><circle cx="12" cy="9" r="3" fill="#ff9aa2" opacity=".6"/>
+</g>`}
+function kid(x,y,s,school,av){const A=AV[av??S.av??0];return fig(x,y,s,{skirt:A.g,skin:A.skin,top:school?'#ffffff':A.pj[0],bot:school?'#2b6cb0':A.pj[1],head:A.g?'tud':A.cap?'cap':'hair',hc:A.g?A.tud:A.hair})}
+const PPL={
+ibu:{skirt:1,long:1,skin:'#e8b48c',top:'#3a9d8f',bot:'#3a9d8f',head:'tud',hc:'#ffd166'},
+ayah:{skin:'#d9a47a',top:'#5aa0e6',bot:'#2c3a5a',head:'hair',hc:'#1a1a1a',mus:1},
+cikgu:{skirt:1,long:1,skin:'#f1c7a0',top:'#9f7ae0',bot:'#6b4fb8',head:'tud',hc:'#ffb4c8',glasses:1},
+nenek:{skirt:1,long:1,skin:'#e8b48c',top:'#e8a0b4',bot:'#c76a8a',head:'tud',hc:'#ffffff',glasses:1},
+kakak:{skirt:1,long:1,skin:'#f1c7a0',top:'#ffb4c8',bot:'#ff8fae',head:'tud',hc:'#c2185b'},
+meiling:{skirt:1,skin:'#f6d5b5',top:'#ffffff',bot:'#2b6cb0',head:'pig',hc:'#1a1a1a'},
+ravi:{skin:'#8d5a3b',top:'#ffffff',bot:'#2b6cb0',head:'hair',hc:'#111'},
+danial:{skin:'#c98f62',top:'#ffffff',bot:'#2b6cb0',head:'hair',hc:'#111'},
+makcik:{skirt:1,long:1,skin:'#d9a47a',top:'#ff9f5a',bot:'#c46a2a',head:'tud',hc:'#e0625a'}};
+const who=(k,x,y,s,extra)=>fig(x,y,s,Object.assign({},PPL[k],extra||{}));
+function clock(x,y,h,m){const a=(h%12+m/60)*30*Math.PI/180,b=m*6*Math.PI/180;return `<g transform="translate(${x},${y})"><circle r="15" fill="#fff" stroke="#a8693d" stroke-width="3"/>${[0,1,2,3].map(q=>`<circle cx="${Math.sin(q*Math.PI/2)*11}" cy="${-Math.cos(q*Math.PI/2)*11}" r="1.3" fill="#1d2440"/>`).join('')}<path d="M0 0 L${(Math.sin(a)*7).toFixed(1)} ${(-Math.cos(a)*7).toFixed(1)}" stroke="#1d2440" stroke-width="2.4" stroke-linecap="round"/><path d="M0 0 L${(Math.sin(b)*10).toFixed(1)} ${(-Math.cos(b)*10).toFixed(1)}" stroke="#e0625a" stroke-width="1.6" stroke-linecap="round"/></g>`}
+const frame=(x,y,w,h,c)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#fff" stroke="#a8693d" stroke-width="3"/><path d="M${x+4} ${y+h-4} l${w*.3} ${-h*.45} l${w*.2} ${h*.25} l${w*.15} ${-h*.2} l${w*.27} ${h*.4}z" fill="${c||'#7cc46b'}"/><circle cx="${x+w*.75}" cy="${y+h*.3}" r="${h*.12}" fill="#ffc531"/></g>`;
+const plant=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s||1})"><path d="M-12 0 h24 l-3 22 h-18z" fill="#e0625a"/><path d="M0 0 q-22 -14 -16 -38 q10 14 16 38z M0 0 q22 -14 16 -38 q-10 14 -16 38z M0 0 q-4 -26 0 -46 q4 20 0 46z" fill="#3a9d5d"/></g>`;
+function room(sky,wall,floor,opt){const k=SKY[sky];const night=sky>=4;opt=opt||{};return `
+<defs><pattern id="wp" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="2" fill="#fff" opacity="${night?.12:.45}"/></pattern><pattern id="fl" width="60" height="70" patternUnits="userSpaceOnUse"><rect width="60" height="70" fill="${floor}"/><path d="M0 0 V70 M30 0 V35 M0 35 H60" stroke="#000" stroke-opacity=".08" stroke-width="2"/></pattern></defs>
+<rect width="400" height="260" fill="${wall}"/><rect width="400" height="190" fill="url(#wp)"/>
+<rect x="30" y="26" width="120" height="96" rx="8" fill="url(#sky)" stroke="#fff" stroke-width="6"/>
+${night?`<path d="M122 50 a14 14 0 1 1 -10 -14 a10 10 0 1 0 10 14z" fill="${k[2]}"/><circle cx="50" cy="48" r="1.6" fill="#fff"/><circle cx="72" cy="92" r="1.4" fill="#fff"/><circle cx="100" cy="70" r="1.2" fill="#fff"/>`:`<circle cx="118" cy="${sky===0?104:58}" r="15" fill="${k[2]}"/><ellipse cx="58" cy="60" rx="16" ry="6" fill="#fff" opacity=".8"/><ellipse cx="70" cy="56" rx="10" ry="6" fill="#fff" opacity=".8"/>`}
+<line x1="90" y1="26" x2="90" y2="122" stroke="#fff" stroke-width="4"/>
+${opt.curtain===0?'':`<path d="M22 20 h30 q-6 50 6 108 h-36z" fill="${opt.curtain||'#ff8fae'}"/><path d="M158 20 h-30 q6 50 -6 108 h36z" fill="${opt.curtain||'#ff8fae'}"/><rect x="18" y="16" width="144" height="6" rx="3" fill="#a8693d"/>`}
+<rect y="190" width="400" height="70" fill="url(#fl)"/><rect y="186" width="400" height="6" fill="#fff" opacity=".6"/><rect y="192" width="400" height="4" fill="#000" opacity=".08"/>`}
+function outside(sky,bgx){const k=SKY[sky];return `<rect width="400" height="260" fill="url(#sky)"/><circle cx="340" cy="40" r="20" fill="${k[2]}"/><ellipse cx="90" cy="40" rx="26" ry="9" fill="#fff" opacity=".85"/><ellipse cx="108" cy="34" rx="16" ry="9" fill="#fff" opacity=".85"/><ellipse cx="250" cy="60" rx="20" ry="7" fill="#fff" opacity=".7"/>
+<path d="M0 150 Q60 120 130 140 T260 130 T400 135 V260 H0Z" fill="#a6d98f"/>${bgx||''}
+<path d="M0 175 Q80 150 170 168 T400 160 V260 H0Z" fill="#7cc46b"/><path d="M0 195 Q120 175 260 192 T400 188 V260 H0Z" fill="#5aa957"/>
+<rect y="210" width="400" height="50" fill="#7b7f8e"/><rect y="208" width="400" height="4" fill="#c7cbd8"/>${[20,110,200,290,380].map(x=>`<rect x="${x}" y="233" width="40" height="5" rx="2" fill="#fff"/>`).join('')}`}
+const tree=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s||1})"><rect x="-6" y="0" width="12" height="44" rx="4" fill="#8a5530"/><circle cx="0" cy="-12" r="26" fill="#3a9d5d"/><circle cx="-18" cy="0" r="18" fill="#4fb06a"/><circle cx="18" cy="-2" r="18" fill="#2e8a50"/></g>`;
+const P={
+bed:s=>room(s,'#ffe7c9','#d99a62')+frame(196,42,56,40)+clock(290,62,6,30)+`<ellipse cx="120" cy="222" rx="70" ry="14" fill="#9fd3ff"/><ellipse cx="120" cy="222" rx="46" ry="8" fill="#fff" opacity=".6"/>
+<rect x="170" y="140" width="150" height="60" rx="10" fill="#7fb7e8"/><rect x="160" y="110" width="16" height="92" rx="6" fill="#a8693d"/><rect x="180" y="128" width="46" height="22" rx="9" fill="#fff"/><rect x="215" y="140" width="105" height="40" rx="10" fill="#ff9fb8"/><path d="M230 150 h80 M230 162 h80" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
+<g transform="translate(296,128)"><circle r="10" fill="#c98f62"/><circle cx="-8" cy="-8" r="4" fill="#c98f62"/><circle cx="8" cy="-8" r="4" fill="#c98f62"/><circle cx="-3" cy="-1" r="1.4" fill="#1d2440"/><circle cx="3" cy="-1" r="1.4" fill="#1d2440"/></g>
+<g transform="translate(345,150)"><rect x="-14" y="10" width="28" height="40" rx="4" fill="#a8693d"/><circle cx="0" cy="0" r="14" fill="#fff" stroke="#e0625a" stroke-width="4"/><path d="M0 -7 V0 H6" stroke="#1d2440" stroke-width="2.5" fill="none"/><path d="M-20 -14 l-6 -6 M20 -14 l6 -6 M0 -20 v-8" stroke="#e0625a" stroke-width="2.5" stroke-linecap="round"/></g>
+<ellipse cx="60" cy="210" rx="10" ry="4" fill="#ff8fae"/><ellipse cx="78" cy="212" rx="10" ry="4" fill="#ff8fae"/>`,
+messy:s=>room(s,'#ffe7c9','#d99a62')+`<g><rect x="250" y="60" width="120" height="8" rx="3" fill="#a8693d"/>${[0,1,2,3,4].map(j=>`<rect x="${258+j*14}" y="${38+(j%2)*4}" width="10" height="${22-(j%2)*4}" fill="${['#e0625a','#5aa0e6','#ffc531','#3a9d5d','#9f7ae0'][j]}"/>`).join('')}<path d="M340 60 l10 -22 l10 22z" fill="#ffc531"/></g>
+<rect x="40" y="148" width="190" height="52" rx="10" fill="#7fb7e8"/><rect x="30" y="118" width="16" height="84" rx="6" fill="#a8693d"/><path d="M90 150 q30 -30 70 -6 q30 -10 60 12 l-10 30 h-110z" fill="#ff9fb8"/><rect x="60" y="176" width="40" height="18" rx="8" fill="#fff" transform="rotate(-18 80 185)"/><rect x="150" y="198" width="44" height="16" rx="7" fill="#fff" transform="rotate(12 172 206)"/>
+<circle cx="236" cy="222" r="12" fill="#e0625a"/><path d="M224 222 h24 M236 210 v24" stroke="#fff" stroke-width="2"/><g transform="translate(340,222)"><rect x="-16" y="-10" width="32" height="12" rx="4" fill="#5aa0e6"/><circle cx="-9" cy="4" r="5" fill="#1d2440"/><circle cx="9" cy="4" r="5" fill="#1d2440"/></g><rect x="370" y="210" width="22" height="16" rx="2" fill="#ffc531" transform="rotate(-14 380 218)"/><rect x="200" y="236" width="26" height="8" rx="2" fill="#3a9d5d" transform="rotate(8 213 240)"/>`,
+sink:s=>room(s,'#d7f0f4','#9fc8cf',{curtain:'#7cc8ff'})+`<defs><pattern id="tile" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#eefafc"/><path d="M0 0 H20 V20" stroke="#bfe0e6" fill="none" stroke-width="2"/></pattern></defs><rect x="160" y="112" width="240" height="78" fill="url(#tile)"/>
+<rect x="190" y="40" width="90" height="70" rx="10" fill="#e8f7ff" stroke="#9fb4c0" stroke-width="4"/><path d="M206 52 l20 20 M220 50 l26 26" stroke="#fff" stroke-width="4"/><path d="M175 120 h120 l-12 40 h-96z" fill="#fff" stroke="#9fb4c0" stroke-width="3"/><rect x="226" y="108" width="6" height="16" fill="#9fb4c0"/><rect x="214" y="160" width="40" height="30" fill="#fff" stroke="#9fb4c0" stroke-width="2"/>
+<rect x="300" y="112" width="12" height="28" rx="3" fill="#ff8fae"/><rect x="303" y="96" width="4" height="22" fill="#5aa0e6"/><rect x="300" y="92" width="10" height="7" rx="2" fill="#fff"/><ellipse cx="190" cy="118" rx="9" ry="5" fill="#ffd166"/>
+<rect x="330" y="50" width="56" height="5" rx="2" fill="#9fb4c0"/><path d="M338 55 h20 v46 h-20z" fill="#ffc531"/><path d="M362 55 h18 v40 h-18z" fill="#ff8fae"/><rect x="200" y="208" width="80" height="18" rx="8" fill="#9f7ae0" opacity=".7"/>`,
+table:s=>room(s,'#fff1d2','#c98b56',{curtain:'#ffc531'})+clock(190,50,7,0)+frame(240,36,60,44,'#5aa0e6')+`<g><rect x="340" y="56" width="52" height="132" rx="8" fill="#e8f0f4" stroke="#c7cbd8" stroke-width="2"/><path d="M340 110 h52" stroke="#c7cbd8" stroke-width="2"/><rect x="346" y="70" width="4" height="26" rx="2" fill="#9fb4c0"/><rect x="346" y="120" width="4" height="26" rx="2" fill="#9fb4c0"/></g>`+who('ibu',290,48,1.1)+`<rect x="150" y="140" width="200" height="14" rx="6" fill="#a8693d"/><rect x="165" y="154" width="12" height="50" fill="#8a5530"/><rect x="323" y="154" width="12" height="50" fill="#8a5530"/>
+<ellipse cx="215" cy="136" rx="34" ry="8" fill="#fff"/><path d="M193 134 q22 -26 44 0z" fill="#fffaf0"/><circle cx="228" cy="128" r="7" fill="#fff" stroke="#f4b400" stroke-width="5"/><path d="M196 136 q8 -6 14 0" stroke="#e0625a" stroke-width="5" fill="none"/>
+<rect x="272" y="112" width="22" height="26" rx="4" fill="#fff" stroke="#c7cbd8" stroke-width="2"/><rect x="275" y="116" width="16" height="18" fill="#f8f4ea"/><ellipse cx="320" cy="134" rx="20" ry="6" fill="#a8693d"/><circle cx="312" cy="128" r="6" fill="#e0625a"/><circle cx="324" cy="126" r="6" fill="#ffc531"/><path d="M326 132 q8 -14 14 -2" fill="#ffd23f"/>
+<rect x="176" y="168" width="8" height="40" fill="#a8693d"/><rect x="296" y="168" width="8" height="40" fill="#a8693d"/>`,
+car:s=>outside(s,`<g><rect x="300" y="86" width="100" height="74" fill="#fff1d2"/><path d="M290 90 l60 -40 l60 40z" fill="#e0625a"/><rect x="338" y="112" width="28" height="48" fill="#a8693d"/><rect x="306" y="100" width="22" height="20" fill="#cdeaff" stroke="#fff" stroke-width="3"/></g>`+tree(30,140,.9))+who('ibu',368,118,.62,{wave:1})+`<g transform="translate(70,150)"><rect x="0" y="20" width="170" height="44" rx="16" fill="#e0625a"/><path d="M30 22 q16 -30 50 -30 h30 q26 0 40 30z" fill="#e0625a"/><path d="M42 20 q12 -20 38 -20 h8 v20z" fill="#cdeaff"/><path d="M96 0 h12 q20 0 30 20 h-42z" fill="#cdeaff"/><circle cx="68" cy="10" r="9" fill="#d9a47a"/><path d="M59 8 q1 -10 9 -10 q8 0 9 10z" fill="#1a1a1a"/><rect x="0" y="34" width="170" height="5" fill="#fff" opacity=".4"/><circle cx="38" cy="66" r="15" fill="#2c2f3a"/><circle cx="132" cy="66" r="15" fill="#2c2f3a"/><circle cx="38" cy="66" r="6" fill="#c7cbd8"/><circle cx="132" cy="66" r="6" fill="#c7cbd8"/><rect x="160" y="28" width="10" height="8" rx="2" fill="#ffd23f"/></g>`,
+board:s=>room(s,'#fff6dc','#c9a37a',{curtain:'#5aa0e6'})+`<path d="M168 22 q50 14 100 0 q50 14 110 0" stroke="#8a7b6b" fill="none"/>${['A','B','C','D','E','F'].map((l,j)=>`<path d="M${180+j*34} ${24+(j%2?2:4)} l12 0 l-6 14z" fill="${['#e0625a','#ffc531','#5aa0e6','#3a9d5d','#9f7ae0','#ff8fae'][j]}"/>`).join('')}
+<rect x="196" y="44" width="186" height="100" rx="6" fill="#2f6b4f" stroke="#a8693d" stroke-width="7"/><text x="289" y="86" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="24" fill="#fff">A B C</text><text x="289" y="118" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="20" fill="#ffe27a">1 + 1 = 2</text><rect x="196" y="144" width="186" height="5" fill="#a8693d"/>`+who('cikgu',172,96,.95)+`
+<rect x="40" y="160" width="110" height="12" rx="4" fill="#a8693d"/><rect x="50" y="172" width="8" height="32" fill="#8a5530"/><rect x="132" y="172" width="8" height="32" fill="#8a5530"/><rect x="60" y="150" width="36" height="10" rx="2" fill="#5aa0e6"/>
+<g><rect x="230" y="214" width="120" height="10" rx="4" fill="#a8693d"/><circle cx="262" cy="208" r="16" fill="#1a1a1a"/><rect x="246" y="220" width="32" height="30" rx="10" fill="#fff"/><circle cx="320" cy="206" r="16" fill="#1a1a1a"/><circle cx="306" cy="200" r="6" fill="#1a1a1a"/><circle cx="334" cy="200" r="6" fill="#1a1a1a"/><rect x="304" y="218" width="32" height="32" rx="10" fill="#fff"/></g>`,
+friend:s=>outside(s,`<g><rect x="250" y="70" width="150" height="86" fill="#fff6dc"/><rect x="250" y="62" width="150" height="12" fill="#e0625a"/>${[0,1,2,3].map(j=>`<rect x="${262+j*34}" y="${86}" width="22" height="18" fill="#cdeaff" stroke="#fff" stroke-width="2"/><rect x="${262+j*34}" y="${118}" width="22" height="18" fill="#cdeaff" stroke="#fff" stroke-width="2"/>`).join('')}<rect x="318" y="32" width="2" height="32" fill="#8a7b6b"/><rect x="320" y="32" width="22" height="14" fill="#e0625a"/><rect x="320" y="39" width="22" height="7" fill="#fff"/><rect x="320" y="32" width="10" height="7" fill="#1d3b8a"/></g>`+tree(40,135,.8))+`<g transform="translate(350,160)"><path d="M0 50 l26 -50 h8 l-26 50z" fill="#ffc531"/><rect x="26" y="0" width="8" height="50" fill="#e0625a"/></g>
+<rect x="40" y="170" width="130" height="10" rx="4" fill="#a8693d"/><rect x="50" y="180" width="8" height="24" fill="#8a5530"/><rect x="152" y="180" width="8" height="24" fill="#8a5530"/>`+who('danial',110,104,.82)+who('meiling',320,170,.5)+who('ravi',190,172,.48)+`<circle cx="212" cy="214" r="7" fill="#fff" stroke="#1d2440"/>`,
+canteen:s=>room(s,'#ffeccf','#b9c3cf',{curtain:0})+`<rect x="180" y="24" width="180" height="56" rx="6" fill="#1d2440"/><text x="270" y="46" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="15" fill="#ffc531">Menu hari ini</text><text x="270" y="68" text-anchor="middle" font-family="Nunito,sans-serif" font-size="12" fill="#fff">Nasi lemak · Mi goreng · Roti</text>`+who('makcik',270,94,.9)+`<rect x="150" y="128" width="230" height="64" rx="8" fill="#ff9f5a"/><rect x="150" y="120" width="230" height="12" rx="4" fill="#e0625a"/><ellipse cx="200" cy="120" rx="18" ry="5" fill="#fff"/><ellipse cx="330" cy="120" rx="18" ry="5" fill="#fff"/><path d="M188 118 q12 -12 24 0" fill="#ffd23f"/><path d="M318 118 q12 -12 24 0" fill="#f4a259"/>
+<g transform="translate(28,190)"><path d="M-16 -40 h32 l-4 42 h-24z" fill="#3a9d5d"/><rect x="-19" y="-46" width="38" height="8" rx="3" fill="#2e7d4a"/></g>`+who('meiling',200,150,.62)+who('ravi',250,152,.62),
+door:s=>room(s,'#e8f3d8','#b98b5e',{curtain:'#3a9d5d'})+frame(300,46,64,46,'#e0625a')+`<rect x="176" y="36" width="104" height="156" rx="6" fill="#7a4d2e"/><rect x="182" y="42" width="92" height="150" fill="#fff1d2"/>`+who('ibu',228,90,.95,{wave:1})+`<path d="M274 42 l26 10 v146 l-26 -6z" fill="#a8693d"/><circle cx="294" cy="122" r="4" fill="#ffd23f"/><rect x="190" y="192" width="80" height="12" rx="4" fill="#e0625a"/>
+<rect x="300" y="166" width="80" height="26" rx="4" fill="#8a5530"/><rect x="308" y="160" width="26" height="9" rx="4" fill="#1d2440"/><rect x="342" y="160" width="26" height="9" rx="4" fill="#ff8fae"/>`+plant(368,150,.8)+`<g transform="translate(160,150)"><rect x="-8" y="0" width="16" height="40" rx="3" fill="#5aa0e6"/><path d="M0 0 v-26 q10 0 10 10" stroke="#1d2440" stroke-width="3" fill="none"/></g>`,
+desk:s=>room(s,'#e6efff','#c49a6c',{curtain:'#9f7ae0'})+clock(370,50,3,0)+`<g><rect x="200" y="66" width="140" height="7" rx="3" fill="#a8693d"/>${[0,1,2,3,4,5].map(j=>`<rect x="${206+j*13}" y="${44+(j%2)*4}" width="10" height="${22-(j%2)*4}" fill="${['#e0625a','#5aa0e6','#ffc531','#3a9d5d','#9f7ae0','#ff8fae'][j]}"/>`).join('')}<circle cx="310" cy="54" r="11" fill="#5aa0e6"/><path d="M302 50 q8 -4 16 4" stroke="#3a9d5d" stroke-width="4" fill="none"/></g>
+<rect x="150" y="130" width="210" height="14" rx="5" fill="#a8693d"/><rect x="164" y="144" width="12" height="58" fill="#8a5530"/><rect x="334" y="144" width="12" height="58" fill="#8a5530"/>
+<g><path d="M166 130 v-30 l20 -16" stroke="#1d2440" stroke-width="4" fill="none"/><path d="M178 78 l22 4 l-6 14z" fill="#ffc531"/></g>
+<rect x="200" y="110" width="60" height="20" rx="3" fill="#5aa0e6"/><rect x="204" y="98" width="52" height="14" rx="3" fill="#ffc531"/><path d="M266 128 l30 -6 l6 4 l-32 6z" fill="#e0625a"/><rect x="306" y="96" width="44" height="32" rx="5" fill="#1d2440"/><rect x="310" y="100" width="36" height="24" rx="2" fill="#7cc8ff"/><rect x="216" y="210" width="90" height="16" rx="8" fill="#ffc531" opacity=".6"/>`,
+kitchen:s=>room(s,'#fde6c8','#c98b56',{curtain:'#e0625a'})+clock(186,46,7,30)+`<g>${[0,1,2,3].map(j=>`<path d="M${236+j*24} 34 v${18+j%2*6}" stroke="#8a7b6b" stroke-width="2"/><circle cx="${236+j*24}" cy="${56+j%2*6}" r="${j%2?6:5}" fill="${j%2?'#c7cbd8':'#a8693d'}"/>`).join('')}<rect x="224" y="30" width="96" height="5" rx="2" fill="#8a7b6b"/></g>`+who('ibu',300,86,.95)+`<rect x="200" y="122" width="190" height="70" rx="6" fill="#f2f2f2" stroke="#c7cbd8" stroke-width="2"/><rect x="200" y="118" width="190" height="8" rx="3" fill="#a8693d"/><rect x="214" y="108" width="56" height="12" rx="3" fill="#2c2f3a"/><path d="M222 108 v-20 h40 v20" fill="#c7cbd8"/><path d="M234 82 q6 -10 0 -18 M250 82 q6 -10 0 -18" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/><g transform="translate(360,102)"><rect x="-16" y="0" width="32" height="18" rx="8" fill="#fff" stroke="#c7cbd8" stroke-width="2"/><rect x="-10" y="-6" width="20" height="8" rx="4" fill="#e0625a"/></g>${[0,1,2].map(j=>`<rect x="${214+j*60}" y="138" width="48" height="40" rx="4" fill="none" stroke="#c7cbd8" stroke-width="2"/>`).join('')}
+<g transform="translate(70,214)"><path d="M-46 -10 h92 l6 20 h-104z" fill="#2e7d4a"/><path d="M-20 -6 q20 -12 40 0" stroke="#ffd23f" stroke-width="3" fill="none"/><path d="M-40 -6 h4 M36 -6 h4" stroke="#ffd23f" stroke-width="2"/></g>`,
+night:s=>room(s,'#3c4170','#5b4a6e',{curtain:'#5a4a8e'})+`${[[200,50],[240,80],[300,46],[360,90],[330,60],[262,40]].map(([x,y])=>`<path d="M${x} ${y-6} l2 4 l5 1 l-4 3 l1 5 l-4 -2 l-4 2 l1 -5 l-4 -3 l5 -1z" fill="#f4f1c9" opacity=".85"/>`).join('')}
+<rect x="170" y="140" width="150" height="60" rx="10" fill="#5a7fc0"/><rect x="160" y="110" width="16" height="92" rx="6" fill="#7a4d2e"/><rect x="180" y="128" width="46" height="22" rx="9" fill="#e8eaf6"/><rect x="215" y="140" width="105" height="40" rx="10" fill="#c27aa0"/>
+<g transform="translate(296,128)"><circle r="10" fill="#c98f62"/><circle cx="-8" cy="-8" r="4" fill="#c98f62"/><circle cx="8" cy="-8" r="4" fill="#c98f62"/></g>
+<g transform="translate(345,150)"><rect x="-14" y="10" width="28" height="40" rx="4" fill="#7a4d2e"/><path d="M-10 10 l10 -24 l10 24z" fill="#ffd56b" opacity=".9"/><circle cy="0" r="22" fill="#ffd56b" opacity=".15"/></g>
+<g transform="translate(46,170)"><rect x="-18" y="0" width="36" height="34" rx="8" fill="#e0625a"/><rect x="-12" y="8" width="24" height="12" rx="3" fill="#c0443c"/><path d="M-10 0 q10 -14 20 0" stroke="#c0443c" stroke-width="4" fill="none"/></g><ellipse cx="110" cy="224" rx="60" ry="12" fill="#7a6ab0"/>`
+};
+const KX={bed:120,messy:290,sink:110,table:100,car:300,board:90,friend:250,canteen:80,door:120,desk:90,kitchen:150,night:110};
+Object.assign(PPL,{
+atuk:{skin:'#c98f62',top:'#ffffff',bot:'#3a5a8a',head:'kop',hc:'#ffffff',glasses:1,beard:1},
+paklong:{skin:'#d9a47a',top:'#3a9d5d',bot:'#2c3a5a',head:'cap',hc:'#1a1a1a',mus:1},
+peniaga:{skin:'#d9a47a',top:'#e0625a',bot:'#2c3a5a',head:'hair',hc:'#1a1a1a'}});
+const wood=(c)=>`<defs><pattern id="wd" width="400" height="18" patternUnits="userSpaceOnUse"><rect width="400" height="18" fill="${c}"/><path d="M0 17 H400" stroke="#000" stroke-opacity=".12" stroke-width="2"/></pattern></defs><rect width="400" height="190" fill="url(#wd)"/>`;
+function woodRoom(sky,wall,floor){const k=SKY[sky],night=sky>=4;return wood(wall)+`<rect x="30" y="30" width="110" height="90" rx="4" fill="url(#sky)" stroke="#7a4d2e" stroke-width="6"/>${night?`<path d="M118 52 a12 12 0 1 1 -9 -12 a9 9 0 1 0 9 12z" fill="${k[2]}"/>`:`<circle cx="112" cy="${sky===0?100:58}" r="13" fill="${k[2]}"/>`}<path d="M30 30 l55 0 l-8 90 h-47z" fill="#a8693d" opacity=".0"/><rect x="82" y="30" width="5" height="90" fill="#7a4d2e"/><path d="M36 30 v90 M50 30 v90 M64 30 v90" stroke="#7a4d2e" stroke-width="2" opacity=".35"/>
+<rect y="190" width="400" height="70" fill="${floor}"/><path d="M0 206 H400 M0 224 H400 M0 242 H400" stroke="#000" stroke-opacity=".1" stroke-width="2"/><rect y="186" width="400" height="6" fill="#7a4d2e"/>`}
+function field(sky,extra){const k=SKY[sky],night=sky>=4;return `<rect width="400" height="260" fill="url(#sky)"/>${night?`<path d="M352 40 a16 16 0 1 1 -12 -16 a12 12 0 1 0 12 16z" fill="${k[2]}"/>`:`<circle cx="340" cy="40" r="20" fill="${k[2]}"/><ellipse cx="90" cy="40" rx="26" ry="9" fill="#fff" opacity=".85"/><ellipse cx="108" cy="34" rx="16" ry="9" fill="#fff" opacity=".85"/>`}
+<path d="M0 140 Q80 110 170 132 T400 125 V260 H0Z" fill="${night?'#2c4a3e':'#a6d98f'}"/>${extra||''}<path d="M0 185 Q120 168 260 180 T400 176 V260 H0Z" fill="${night?'#24402f':'#7cc46b'}"/>`}
+const coconut=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s||1})"><path d="M0 0 q6 -50 -4 -100" stroke="#8a5530" stroke-width="9" fill="none" stroke-linecap="round"/><g transform="translate(-4,-100)" fill="#3a9d5d"><path d="M0 0 q-30 -10 -46 10 q24 -4 46 -10z"/><path d="M0 0 q30 -10 46 10 q-24 -4 -46 -10z"/><path d="M0 0 q-14 -26 -40 -26 q22 8 40 26z"/><path d="M0 0 q14 -26 40 -26 q-22 8 -40 26z"/></g><circle cx="-8" cy="-94" r="5" fill="#8a5530"/><circle cx="2" cy="-92" r="5" fill="#8a5530"/></g>`;
+const kHouse=(x,y,s,night)=>`<g transform="translate(${x},${y}) scale(${s||1})">${[0,40,80,120].map(px=>`<rect x="${px+6}" y="70" width="8" height="40" fill="#7a4d2e"/>`).join('')}<rect x="0" y="20" width="140" height="56" fill="#c98b56"/><path d="M0 26 H140 M0 38 H140 M0 50 H140 M0 62 H140" stroke="#7a4d2e" stroke-opacity=".4" stroke-width="2"/><path d="M-16 24 L70 -22 L156 24z" fill="#8a3b2a"/><path d="M50 -11 L70 -22 L90 -11z" fill="#e0625a"/><rect x="14" y="34" width="26" height="24" fill="${night?'#ffd56b':'#5b3a24'}"/><rect x="100" y="34" width="26" height="24" fill="${night?'#ffd56b':'#5b3a24'}"/><rect x="56" y="32" width="28" height="44" fill="#5b3a24"/>${[0,1,2,3].map(j=>`<rect x="${58+j*2}" y="${78+j*8}" width="${24}" height="4" fill="#a8693d"/>`).join('')}</g>`;
+const tikar=(x,y,w)=>`<g><rect x="${x}" y="${y}" width="${w}" height="34" rx="3" fill="#e9c46a"/><path d="${[...Array(Math.floor(w/12))].map((_,j)=>`M${x+6+j*12} ${y} v34`).join(' ')}" stroke="#c99a3a" stroke-width="2"/><rect x="${x}" y="${y}" width="${w}" height="34" rx="3" fill="none" stroke="#e0625a" stroke-width="4"/></g>`;
+const plate=(x,y,c)=>`<ellipse cx="${x}" cy="${y}" rx="16" ry="5" fill="#fff"/><ellipse cx="${x}" cy="${y-2}" rx="9" ry="4" fill="${c||'#fffaf0'}"/>`;
+const ketupat=(x,y)=>`<g transform="translate(${x},${y})"><path d="M0 -26 v12" stroke="#8a7b6b"/><path d="M0 -14 l12 12 l-12 12 l-12 -12z" fill="#7cc46b"/><path d="M-6 -8 l12 12 M6 -8 l-12 12 M0 -14 v24" stroke="#3a9d5d" stroke-width="1.5"/></g>`;
+const pelita=(x,y)=>`<g transform="translate(${x},${y})"><rect x="-2" y="0" width="4" height="40" fill="#8a5530"/><rect x="-7" y="-8" width="14" height="10" rx="2" fill="#c7cbd8"/><path d="M0 -8 q-6 -8 0 -16 q6 8 0 16z" fill="#ffb31a"/><circle cy="-14" r="14" fill="#ffd56b" opacity=".2"/></g>`;
+const chick=(x,y,c)=>`<g transform="translate(${x},${y})"><ellipse cx="0" cy="0" rx="12" ry="9" fill="${c||'#fff'}"/><circle cx="10" cy="-8" r="6" fill="${c||'#fff'}"/><path d="M15 -8 l5 2 l-5 2z" fill="#ffb31a"/><path d="M9 -15 q2 -4 4 0" fill="#e0625a"/><circle cx="11" cy="-9" r="1.2" fill="#1d2440"/><path d="M-4 9 v6 M3 9 v6" stroke="#ffb31a" stroke-width="2"/></g>`;
+const cat=(x,y,s,band)=>`<g transform="translate(${x},${y}) scale(${s||1})"><ellipse cx="0" cy="8" rx="16" ry="10" fill="#f4a259"/><circle cx="12" cy="-4" r="10" fill="#f4a259"/><path d="M4 -10 l2 -9 l5 6z M20 -10 l-2 -9 l-5 6z" fill="#f4a259"/><circle cx="9" cy="-5" r="1.5" fill="#1d2440"/><circle cx="16" cy="-5" r="1.5" fill="#1d2440"/><path d="M-16 6 q-10 -4 -8 -14" stroke="#f4a259" stroke-width="5" fill="none" stroke-linecap="round"/>${band?'<rect x="-6" y="14" width="8" height="5" rx="1" fill="#fff" stroke="#e0625a"/>':''}</g>`;
+const firefly=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.4" fill="#f9f871"/><circle cx="${x}" cy="${y}" r="7" fill="#f9f871" opacity=".2"/>`;
+Object.assign(P,{
+kampung:s=>field(s,kHouse(220,62,1.1,s>=4)+coconut(40,170,.9))+who('atuk',268,126,.62)+who('nenek',330,126,.62)+`<path d="M0 220 Q140 205 260 214 T400 210 V260 H0Z" fill="#c9a37a"/>`,
+kdapur:s=>woodRoom(s,'#e9c79a','#b9895a')+frame(170,40,54,40,'#3a9d5d')+clock(250,56,s>=3?2:8,0)+`<g><rect x="290" y="40" width="90" height="8" rx="3" fill="#7a4d2e"/>${[0,1,2,3].map(j=>`<ellipse cx="${304+j*20}" cy="36" rx="8" ry="6" fill="${['#c7cbd8','#e0625a','#ffc531','#5aa0e6'][j]}"/>`).join('')}</g>`+who('atuk',250,92,.95)+who('nenek',330,96,.92)+tikar(150,206,230)+plate(190,220,'#ffd23f')+plate(250,224,'#e0625a')+plate(320,220,'#fffaf0')+`<rect x="276" y="210" width="12" height="16" rx="3" fill="#fff" stroke="#c7cbd8"/>`,
+kebun:s=>field(s,`<g transform="translate(350,150)"><rect x="-7" y="-10" width="14" height="50" fill="#8a5530"/><circle cx="0" cy="-30" r="34" fill="#3a9d5d"/>${[[-14,-40],[6,-46],[18,-24],[-20,-18],[0,-20],[12,-36]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="4" fill="#e0625a"/>`).join('')}</g>`)+`${[0,1,2].map(r=>`<path d="M150 ${200+r*20} H320" stroke="#8a5530" stroke-width="10" stroke-linecap="round"/>${[0,1,2,3,4].map(j=>`<path d="M${165+j*36} ${196+r*20} q-8 -14 0 -22 q8 8 0 22z" fill="#3a9d5d"/>`).join('')}`).join('')}`+who('atuk',290,118,.78)+`<g transform="translate(312,170)"><path d="M0 0 l18 28" stroke="#8a5530" stroke-width="4"/><path d="M14 26 l14 -6 l2 8z" fill="#9fb4c0"/></g><g transform="translate(60,206)"><path d="M-14 -10 h22 l-3 22 h-16z" fill="#5aa0e6"/><path d="M8 -6 l14 -8" stroke="#5aa0e6" stroke-width="4"/></g>`,
+reban:s=>field(s,`<g transform="translate(260,108)"><rect x="0" y="20" width="120" height="70" fill="#c98b56"/><path d="M-10 22 L60 -10 L130 22z" fill="#8a3b2a"/><path d="M10 30 v60 M30 30 v60 M50 30 v60 M70 30 v60 M90 30 v60 M110 30 v60" stroke="#7a4d2e" stroke-width="3"/><rect x="44" y="50" width="32" height="40" fill="#5b3a24"/></g>`+coconut(30,160,.8))+chick(230,214)+chick(300,224,'#c98b56')+chick(360,212)+chick(200,236,'#f4d35e')+cat(170,206,.9)+`<path d="M220 232 l4 2 M240 228 l3 3 M280 236 l4 1" stroke="#ffc531" stroke-width="3"/>`,
+sungai:s=>field(s,coconut(370,150,.85)+tree(40,128,.8))+`<path d="M140 190 Q220 176 300 196 T400 200 V260 H180 Q150 230 140 190z" fill="#5aa0e6"/><path d="M180 210 q20 -6 40 0 M250 224 q20 -6 40 0 M320 214 q20 -6 40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><ellipse cx="170" cy="200" rx="14" ry="7" fill="#9fa4b0"/><ellipse cx="300" cy="244" rx="16" ry="7" fill="#8a8f9c"/><g transform="translate(240,236)"><rect x="-5" y="-10" width="10" height="20" rx="3" fill="#cdeaff" stroke="#9fb4c0"/></g>`+who('danial',200,118,.72)+`<path d="M330 190 l10 -4 l4 8z" fill="#f4a259"/>`,
+surau:s=>{const k=SKY[s],night=s>=4;return `<rect width="400" height="260" fill="#f6efd9"/><path d="M0 18 H400" stroke="#3a9d5d" stroke-width="10"/>${[...Array(20)].map((_,j)=>`<path d="M${j*20} 23 l10 10 l10 -10" fill="#ffc531"/>`).join('')}
+<g transform="translate(270,40)"><path d="M-50 150 V30 Q-50 -10 0 -24 Q50 -10 50 30 V150z" fill="#3a9d5d"/><path d="M-38 150 V36 Q-38 2 0 -10 Q38 2 38 36 V150z" fill="#e8f3d8"/><path d="M0 4 a10 10 0 1 0 6 18 a8 8 0 1 1 -6 -18z" fill="#ffc531"/></g>
+<rect x="30" y="40" width="80" height="100" rx="40" fill="url(#sky)" stroke="#3a9d5d" stroke-width="6"/>${night?`<path d="M86 70 a10 10 0 1 1 -8 -10 a8 8 0 1 0 8 10z" fill="${k[2]}"/>`:`<circle cx="84" cy="74" r="11" fill="${k[2]}"/>`}
+<g transform="translate(150,40)"><path d="M0 0 v18" stroke="#8a7b6b"/><path d="M-10 18 h20 l-4 26 h-12z" fill="#ffc531"/><circle cy="31" r="18" fill="#ffd56b" opacity="${night?.3:.1}"/></g>
+<rect y="190" width="400" height="70" fill="#2e7d4a"/><path d="M0 214 H400 M0 238 H400" stroke="#ffd23f" stroke-width="2" opacity=".6"/>`+who('atuk',300,94,.95)+`<g transform="translate(370,200)"><rect x="-16" y="0" width="32" height="20" rx="4" fill="#a8693d"/><rect x="-12" y="4" width="24" height="12" rx="2" fill="#7a4d2e"/></g>`},
+rkampung:s=>woodRoom(s,'#e2b882','#b9895a')+frame(170,40,60,44,'#5aa0e6')+clock(260,58,s>=4?7:3,s>=4?30:0)+`<g transform="translate(330,150)"><rect x="-26" y="0" width="52" height="40" rx="6" fill="#7a4d2e"/><rect x="-18" y="8" width="20" height="14" rx="3" fill="#c7cbd8"/><circle cx="12" cy="15" r="7" fill="#1d2440"/></g>`+(s>=4?who('atuk',250,96,.95):`<g transform="translate(260,205)"><rect x="-40" y="-8" width="90" height="22" rx="8" fill="#9fd3ff"/>`+`</g>`+who('atuk',255,150,.6,{sleep:1}))+tikar(150,212,220)+`<g transform="translate(220,222)"><rect x="-34" y="-8" width="68" height="16" rx="8" fill="#a8693d"/>${[-24,-12,0,12,24].map(x=>`<circle cx="${x}" cy="0" r="4" fill="#5b3a24"/>`).join('')}</g>`,
+serambi:s=>{const k=SKY[s];return `<rect width="400" height="260" fill="url(#sky)"/><path d="M352 44 a16 16 0 1 1 -12 -16 a12 12 0 1 0 12 16z" fill="${k[2]}"/><path d="M0 150 Q100 120 200 140 T400 130 V200 H0Z" fill="#24402f"/>${coconut(60,170,.8)}${[[120,90],[180,120],[230,80],[300,110],[260,140],[150,60],[340,150]].map(([a,b])=>firefly(a,b)).join('')}
+<rect x="0" y="0" width="400" height="14" fill="#5b3a24"/><rect x="0" y="0" width="14" height="200" fill="#5b3a24"/><rect x="386" y="0" width="14" height="200" fill="#5b3a24"/><rect y="196" width="400" height="64" fill="#a8693d"/><path d="M0 214 H400 M0 232 H400" stroke="#7a4d2e" stroke-width="2"/><rect x="0" y="160" width="400" height="8" fill="#7a4d2e"/>${[...Array(20)].map((_,j)=>`<rect x="${10+j*20}" y="166" width="6" height="30" fill="#7a4d2e"/>`).join('')}`+pelita(360,150)+who('atuk',290,110,.9)+cat(200,206,1,1)},
+sahur:s=>room(s,'#f3e3c8','#b98b5e',{curtain:'#9f7ae0'})+clock(190,50,s>=5?5:7,s>=5?0:15)+`<g transform="translate(270,28)"><path d="M0 0 v16" stroke="#8a7b6b"/><path d="M-18 16 h36 l-8 16 h-20z" fill="#ffc531"/><circle cy="34" r="26" fill="#ffd56b" opacity=".18"/></g>`+who('ayah',230,56,1.02)+who('ibu',320,58,1.0)+`<rect x="150" y="140" width="220" height="14" rx="6" fill="#a8693d"/><rect x="165" y="154" width="12" height="50" fill="#8a5530"/><rect x="343" y="154" width="12" height="50" fill="#8a5530"/>`+plate(200,138,'#fffaf0')+plate(260,138,'#e0625a')+`<ellipse cx="320" cy="136" rx="18" ry="5" fill="#a8693d"/>${[310,318,326].map(x=>`<ellipse cx="${x}" cy="131" rx="4" ry="6" fill="#6b3a1f"/>`).join('')}<rect x="350" y="114" width="14" height="24" rx="3" fill="#cdeaff" stroke="#9fb4c0"/>`,
+bazar:s=>field(s,'')+`${[0,1,2].map(j=>{const x=140+j*86;return `<g><path d="M${x} 90 h80 l8 24 h-96z" fill="${['#e0625a','#3a9d5d','#5aa0e6'][j]}"/>${[0,1,2,3].map(q=>`<path d="M${x-8+q*24} 114 h12 l0 -24" fill="#fff" opacity=".0"/><rect x="${x-6+q*24}" y="90" width="10" height="24" fill="#fff" opacity=".55"/>`).join('')}<rect x="${x}" y="114" width="4" height="86" fill="#8a7b6b"/><rect x="${x+76}" y="114" width="4" height="86" fill="#8a7b6b"/><rect x="${x-4}" y="160" width="88" height="40" rx="4" fill="#fff4d8"/>${[0,1,2].map(q=>`<ellipse cx="${x+14+q*28}" cy="160" rx="11" ry="5" fill="${['#ffc531','#e0625a','#f4a259'][(q+j)%3]}"/>`).join('')}</g>`}).join('')}`+who('peniaga',230,104,.7)+who('makcik',316,104,.7)+`<path d="M0 214 H400 V260 H0Z" fill="#9b8f80"/>`+who('meiling',370,190,.42)+who('ravi',350,194,.4),
+raya:s=>room(s,'#e8f3d8','#c98b56',{curtain:'#3a9d5d'})+`<path d="M168 24 q60 20 120 0 q50 20 110 0" stroke="#ffc531" stroke-width="2" fill="none"/>`+ketupat(200,50)+ketupat(250,58)+ketupat(300,52)+ketupat(350,56)+who('ayah',260,96,.95,{top:'#3a9d5d',bot:'#3a9d5d',head:'cap'})+who('ibu',330,98,.95,{top:'#e0625a',bot:'#e0625a'})+`<rect x="150" y="170" width="110" height="10" rx="4" fill="#a8693d"/><rect x="160" y="180" width="8" height="24" fill="#8a5530"/><rect x="242" y="180" width="8" height="24" fill="#8a5530"/>${[175,205,235].map((x,j)=>`<rect x="${x-10}" y="146" width="20" height="24" rx="5" fill="#cdeaff" opacity=".8" stroke="#9fb4c0"/><rect x="${x-11}" y="142" width="22" height="6" rx="2" fill="${['#e0625a','#ffc531','#3a9d5d'][j]}"/>${[0,1].map(q=>`<circle cx="${x-4+q*8}" cy="${158+q*4}" r="4" fill="#f4a259"/>`).join('')}`).join('')}`+pelita(380,150)+pelita(20,150)
+});
+Object.assign(KX,{kampung:110,kdapur:100,kebun:120,reban:110,sungai:100,surau:120,rkampung:110,serambi:120,sahur:100,bazar:90,raya:110});
+Object.assign(PPL,{
+unclelim:{skin:'#f6d5b5',top:'#ffffff',bot:'#6b6b6b',head:'hair',hc:'#c7cbd8',glasses:1},
+auntiemei:{skirt:1,long:1,skin:'#f6d5b5',top:'#e0625a',bot:'#c0392b',head:'hair',hc:'#1a1a1a'},
+amma:{skirt:1,long:1,skin:'#8d5a3b',top:'#ffb31a',bot:'#e0625a',head:'hair',hc:'#111'},
+jenny:{skirt:1,long:1,skin:'#e8b48c',top:'#1d1d1d',bot:'#1d1d1d',head:'hair',hc:'#1a1a1a'},
+pengawal:{skin:'#c98f62',top:'#e0625a',bot:'#ffd23f',head:'cap',hc:'#e0625a'},
+polis:{skin:'#d9a47a',top:'#2c3a8a',bot:'#1d2440',head:'cap',hc:'#1d2440'}});
+const flagMY=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s||1})"><rect x="-2" y="0" width="3" height="70" fill="#8a7b6b"/>${[...Array(7)].map((_,j)=>`<rect x="1" y="${2+j*4}" width="44" height="4" fill="${j%2?'#fff':'#d62828'}"/>`).join('')}<rect x="1" y="2" width="20" height="16" fill="#1d3a8a"/><circle cx="9" cy="10" r="5" fill="#ffd23f"/><circle cx="11" cy="10" r="4.2" fill="#1d3a8a"/><path d="M16 7 l1 2.4 l2.4 .2 l-1.9 1.5 l.7 2.4 l-2.2 -1.4 l-2.2 1.4 l.7 -2.4 l-1.9 -1.5 l2.4 -.2z" fill="#ffd23f"/></g>`;
+const bulbs=(x1,x2,y,c)=>`<path d="M${x1} ${y} Q${(x1+x2)/2} ${y+18} ${x2} ${y}" stroke="#555" stroke-width="1.5" fill="none"/>${[...Array(9)].map((_,j)=>{const t=(j+.5)/9,bx=x1+(x2-x1)*t,by=y+18*4*t*(1-t)*.5*2;return `<circle cx="${bx.toFixed(1)}" cy="${(by+3).toFixed(1)}" r="3.2" fill="${(c||['#ffd23f','#ff8fae','#7cc8ff','#b8e6a8'])[j%4]}"/>`}).join('')}`;
+const lantern=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s||1})"><path d="M0 -24 v10" stroke="#8a3b2a" stroke-width="2"/><rect x="-8" y="-16" width="16" height="4" rx="1" fill="#ffc531"/><ellipse cx="0" cy="0" rx="16" ry="14" fill="#e0262a"/><path d="M-8 -12 q-4 12 0 24 M8 -12 q4 12 0 24 M0 -14 v28" stroke="#ffc531" stroke-width="1.2" fill="none" opacity=".8"/><rect x="-8" y="12" width="16" height="4" rx="1" fill="#ffc531"/><path d="M-4 16 v12 M0 16 v14 M4 16 v12" stroke="#ffc531" stroke-width="1.6"/></g>`;
+const diya=(x,y)=>`<g transform="translate(${x},${y})"><path d="M-12 0 q12 12 24 0z" fill="#c46a2a"/><path d="M-12 0 h24" stroke="#8a3b2a" stroke-width="2"/><path d="M0 -2 q-5 -7 0 -14 q5 7 0 14z" fill="#ffb31a"/><circle cy="-8" r="12" fill="#ffd56b" opacity=".25"/></g>`;
+const kolam=(x,y)=>`<g transform="translate(${x},${y})">${[0,1,2,3,4,5,6,7].map(j=>`<ellipse rx="34" ry="7" transform="rotate(${j*22.5}) translate(18,0)" fill="${['#e0625a','#ffc531','#3a9d5d','#5aa0e6'][j%4]}" opacity=".85"/>`).join('')}<circle r="10" fill="#fff"/><circle r="5" fill="#e0625a"/></g>`;
+const terrace=(x,y,c,night)=>`<g transform="translate(${x},${y})"><rect x="0" y="20" width="96" height="70" fill="${c}"/><path d="M-6 22 L48 -8 L102 22z" fill="#8a3b2a"/><rect x="12" y="40" width="26" height="22" rx="2" fill="${night?'#ffe58a':'#bfe4ff'}" stroke="#fff" stroke-width="3"/><rect x="58" y="44" width="24" height="46" rx="2" fill="#7a4d2e"/><circle cx="76" cy="68" r="2" fill="#ffc531"/></g>`;
+const fence=(y,c)=>`<rect y="${y}" width="400" height="4" fill="${c||'#fff'}"/><rect y="${y+14}" width="400" height="4" fill="${c||'#fff'}"/>${[...Array(26)].map((_,j)=>`<rect x="${j*16+4}" y="${y-8}" width="6" height="30" rx="2" fill="${c||'#fff'}"/>`).join('')}`;
+const slide=(x,y)=>`<g transform="translate(${x},${y})"><rect x="0" y="0" width="6" height="70" fill="#5aa0e6"/><rect x="26" y="0" width="6" height="70" fill="#5aa0e6"/>${[14,28,42,56].map(q=>`<rect x="0" y="${q}" width="32" height="4" fill="#5aa0e6"/>`).join('')}<rect x="-4" y="-6" width="40" height="8" rx="3" fill="#e0625a"/><path d="M32 -2 Q70 10 84 68 h-12 Q60 20 32 8z" fill="#ffc531"/></g>`;
+const swing=(x,y)=>`<g transform="translate(${x},${y})"><path d="M0 70 L14 0 H66 L80 70" stroke="#e0625a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M30 0 v44 M50 0 v44" stroke="#555" stroke-width="2"/><rect x="26" y="44" width="28" height="6" rx="2" fill="#3a9d5d"/></g>`;
+const umbrella=(x,y)=>`<g transform="translate(${x},${y})"><path d="M0 0 v70" stroke="#7a4d2e" stroke-width="4"/><path d="M-50 6 Q0 -40 50 6z" fill="#ffc531"/><path d="M-50 6 Q-30 -30 -16 -12 Q-8 -30 0 -16z M16 -12 Q30 -30 50 6 Q8 -30 0 -16z" fill="#e0625a" opacity=".85"/></g>`;
+Object.assign(P,{
+jalan:s=>outside(s,`${[0,1,2].map(j=>`<g transform="translate(${150+j*82},70)"><rect width="78" height="80" fill="${['#f4d58d','#bfe0c8','#f7c6c7'][j]}"/><rect y="0" width="78" height="10" fill="#8a3b2a"/>${[0,1].map(q=>`<rect x="${10+q*34}" y="22" width="24" height="20" fill="#bfe4ff" stroke="#fff" stroke-width="2"/>`).join('')}<rect x="8" y="54" width="62" height="10" fill="${['#e0625a','#3a9d5d','#5aa0e6'][j]}"/></g>`).join('')}`)+`${[0,1,2,3,4,5,6].map(j=>`<rect x="${178+j*22}" y="214" width="13" height="46" fill="#fff"/>`).join('')}<g transform="translate(360,120)"><rect x="-3" y="0" width="6" height="92" fill="#3a3f55"/><rect x="-14" y="-6" width="28" height="44" rx="5" fill="#1d2440"/><circle cy="5" r="6" fill="#5b1f1f"/><circle cy="25" r="6" fill="#3ccf6e"/><path d="M-1 20 h3 v4 l2 5 h-2 l-2 -4 l-2 4 h-2 l2 -5z" fill="#0d3"/></g>`+who('ayah',260,94,.95),
+pantai:s=>{const g=s===3;return `<rect width="400" height="260" fill="url(#sky)"/><circle cx="330" cy="38" r="20" fill="${SKY[s][2]}"/><ellipse cx="90" cy="40" rx="26" ry="9" fill="#fff" opacity=".85"/><ellipse cx="200" cy="56" rx="18" ry="6" fill="#fff" opacity=".7"/>
+<rect y="120" width="400" height="60" fill="#3fa3d9"/><path d="M0 132 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/><path d="M0 160 q25 -6 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/><path d="M0 172 Q100 164 200 174 T400 170 V260 H0Z" fill="#f3d9a4"/><path d="M0 172 Q100 164 200 174 T400 170" stroke="#fff" stroke-width="5" fill="none"/>
+${coconut(28,190,.8)}<g transform="translate(372,100) scale(.8)"><path d="M-20 100 L-12 20 M20 100 L12 20 M-16 60 H16" stroke="#a8693d" stroke-width="5"/><rect x="-24" y="4" width="48" height="20" rx="3" fill="#e0625a"/><path d="M-28 6 L0 -14 L28 6z" fill="#ffd23f"/><path d="M22 -14 v-24" stroke="#555" stroke-width="2"/><path d="M22 -38 l18 5 l-18 5z" fill="#e0625a"/></g>
+${g?who('pengawal',300,100,.92):umbrella(320,140)+`<rect x="160" y="216" width="150" height="30" rx="4" fill="#fff" opacity=".9"/><path d="M160 226 h150 M160 236 h150" stroke="#5aa0e6" stroke-width="4"/>${plate(200,226,'#ffd23f')}${plate(250,228,'#e0625a')}`+who('ibu',220,100,.92)+who('ayah',280,98,.92)}
+<path d="M140 250 q6 -8 12 0 q6 -8 12 0" stroke="#e0a75e" stroke-width="3" fill="none"/><g transform="translate(370,236)"><path d="M0 0 q10 -16 20 0z" fill="#e0625a"/><rect x="-2" y="0" width="24" height="5" fill="#c0392b"/></g>`},
+pasarmalam:s=>`<rect width="400" height="260" fill="url(#sky)"/><path d="M352 40 a16 16 0 1 1 -12 -16 a12 12 0 1 0 12 16z" fill="${SKY[s][2]}"/>${[[40,30],[120,20],[200,44],[280,24]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1.6" fill="#fff"/>`).join('')}
+<rect y="80" width="400" height="110" fill="#2c3866" opacity=".5"/>${[0,1,2].map(j=>{const x=150+j*84;return `<g><path d="M${x} 92 h78 l8 20 h-94z" fill="${['#e0625a','#3a9d5d','#9f7ae0'][j]}"/>${[0,1,2,3].map(q=>`<rect x="${x-4+q*22}" y="92" width="9" height="20" fill="#fff" opacity=".5"/>`).join('')}<rect x="${x}" y="112" width="3" height="80" fill="#8a7b6b"/><rect x="${x+75}" y="112" width="3" height="80" fill="#8a7b6b"/><rect x="${x-4}" y="160" width="86" height="12" rx="3" fill="#f3e3c8"/><rect x="${x-4}" y="172" width="86" height="20" fill="#c98b56"/>${[0,1,2].map(q=>`<circle cx="${x+16+q*24}" cy="155" r="7" fill="${['#ffc531','#e0625a','#7cc46b','#f4a259'][(j+q)%4]}"/>`).join('')}${bulbs(x,x+78,112)}</g>`}).join('')}
+<rect y="190" width="400" height="70" fill="#5b5f6e"/><path d="M0 214 H400" stroke="#ffd23f" stroke-dasharray="20 14" stroke-width="3" opacity=".6"/>`+who('ibu',236,98,.92)+who('peniaga',320,88,.8),
+lif:s=>`<rect width="400" height="260" fill="#d8dce6"/><rect width="400" height="190" fill="url(#wp)"/><defs><pattern id="wp" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#d8dce6"/><circle cx="11" cy="11" r="1.6" fill="#fff" opacity=".5"/></pattern></defs>
+<rect x="170" y="30" width="130" height="162" fill="#7b7f8e"/><rect x="178" y="38" width="114" height="154" fill="#fff3cf"/><rect x="178" y="38" width="40" height="154" fill="#b8bfcc"/><rect x="252" y="38" width="40" height="154" fill="#b8bfcc"/><path d="M218 38 v154 M252 38 v154" stroke="#8a8f9c" stroke-width="2"/><rect x="214" y="14" width="44" height="14" rx="3" fill="#1d2440"/><text x="236" y="25" font-size="11" font-family="monospace" fill="#3ccf6e" text-anchor="middle">▲ 7</text>
+<g transform="translate(318,96)"><rect x="0" y="0" width="22" height="44" rx="4" fill="#9aa1b8"/><circle cx="11" cy="12" r="6" fill="#fff"/><path d="M8 14 l3 -5 l3 5z" fill="#1d2440"/><circle cx="11" cy="31" r="6" fill="#fff"/><path d="M8 29 l3 5 l3 -5z" fill="#1d2440"/></g>
+<rect x="30" y="30" width="80" height="60" rx="4" fill="#fff" stroke="#9aa1b8" stroke-width="3"/><text x="70" y="52" font-size="10" font-family="sans-serif" font-weight="700" fill="#e0625a" text-anchor="middle">KECEMASAN</text><circle cx="70" cy="72" r="10" fill="#e0625a"/><path d="M66 68 l8 8 M74 68 l-8 8" stroke="#fff" stroke-width="2"/>
+<rect y="190" width="400" height="70" fill="#c7cbd8"/><path d="M0 214 H400 M0 238 H400 M80 190 V260 M160 190 V260 M240 190 V260 M320 190 V260" stroke="#9aa1b8" stroke-width="2"/>`+who('ibu',236,96,.95)+plant(370,168,.9),
+taman:s=>outside(s,terrace(160,60,'#f4d58d',s>=4)+terrace(256,60,'#bfe0c8',s>=4)+terrace(352,60,'#f7c6c7',s>=4))+fence(176)+slide(196,140)+`<g transform="translate(372,196)">${plant(0,0,.9)}</g>`+who('unclelim',340,96,.9),
+rj:s=>room(s,'#ffe1b8','#c98b56',{curtain:'#e0625a'})+frame(190,40,54,40,'#e0625a')+`<g transform="translate(270,40)"><rect x="-2" y="0" width="70" height="8" fill="#a8693d"/>${[0,1,2,3,4].map(j=>`<circle cx="${4+j*15}" cy="-4" r="5" fill="${['#ffc531','#e0625a','#ff8fae','#ffc531','#e0625a'][j]}"/>`).join('')}</g><g transform="translate(220,150)"><rect x="0" y="0" width="160" height="40" rx="10" fill="#9f7ae0"/><rect x="-6" y="-24" width="172" height="30" rx="12" fill="#b89cf0"/></g>`+who('amma',270,92,.95)+who('ravi',340,104,.82),
+rjcny:s=>room(s,'#fff1e0','#c98b56',{curtain:'#e0262a'})+lantern(200,40)+lantern(260,52)+lantern(320,40)+`<g transform="translate(360,70)"><rect x="-14" y="0" width="28" height="60" fill="#e0262a"/><text x="0" y="36" font-size="22" text-anchor="middle" fill="#ffc531" font-family="serif">福</text></g><rect x="170" y="176" width="110" height="10" rx="4" fill="#a8693d"/><rect x="178" y="186" width="8" height="10" fill="#7a4d2e"/><rect x="264" y="186" width="8" height="10" fill="#7a4d2e"/>${[0,1,2,3,4].map(j=>`<circle cx="${192+j*18}" cy="${170-(j%2)*6}" r="7" fill="#f4a259"/>`).join('')}`+who('auntiemei',250,92,.95)+who('meiling',320,104,.82),
+rjdeep:s=>room(s,'#ffe7c2','#b9895a',{curtain:'#9f7ae0'})+bulbs(160,400,20,['#ffd23f','#ff8fae','#ffd23f','#7cc8ff'])+frame(190,50,54,40,'#ffb31a')+`<rect x="160" y="168" width="230" height="8" rx="3" fill="#a8693d"/>`+[180,214,248,282,316,350].map(x=>diya(x,166)).join('')+kolam(250,226)+who('amma',250,88,.95)+who('ravi',330,100,.82),
+kaamatan:s=>field(s,`<g transform="translate(170,104) scale(.75)"><path d="M0 40 L60 0 L120 40z" fill="#8a3b2a"/><rect x="10" y="40" width="100" height="52" fill="#c98b56"/><rect x="48" y="58" width="24" height="34" fill="#5b3a24"/>${[...Array(12)].map((_,j)=>`<path d="M${-20+j*14} 96 l6 -14" stroke="#e0a75e" stroke-width="2"/>`).join('')}</g>`)+`<path d="M0 30 Q100 50 200 30 T400 30" stroke="#555" stroke-width="1.5" fill="none"/>${[...Array(12)].map((_,j)=>`<path d="M${10+j*33} ${36+Math.sin(j)*4} l10 18 l10 -18z" fill="${['#e0625a','#ffc531','#1d1d1d','#3a9d5d'][j%4]}"/>`).join('')}${[...Array(14)].map((_,j)=>`<g transform="translate(${170+j*16},${206+(j%2)*10})"><path d="M0 0 q-4 -20 2 -36" stroke="#c9a03a" stroke-width="2" fill="none"/><ellipse cx="3" cy="-34" rx="4" ry="8" fill="#e9c46a"/></g>`).join('')}`+who('jenny',320,100,.88)+`<g transform="translate(320,100) scale(.88)"><path d="M-30 6 L0 -18 L30 6z" fill="#e9c46a" stroke="#a8693d" stroke-width="2"/><path d="M-18 -2 h36" stroke="#e0625a" stroke-width="3"/><rect x="-14" y="72" width="28" height="5" fill="#ffc531"/></g>`,
+dataran:s=>{const n=s>=4;return field(s,`<g transform="translate(220,70)"><rect x="0" y="40" width="170" height="50" fill="#5b3a24"/><rect x="-6" y="34" width="182" height="10" fill="#e0625a"/><path d="M0 0 h170 v34 h-170z" fill="#1d3a8a" opacity=".9"/><text x="85" y="23" font-size="13" font-weight="800" text-anchor="middle" fill="#ffd23f" font-family="sans-serif">MERDEKA!</text>${n?bulbs(0,170,34):''}</g>`)+[30,80,370].map(x=>flagMY(x,110,.9)).join('')+`${[...Array(10)].map((_,j)=>`<path d="M${150+j*25} 178 l12 -10 l12 10" fill="${j%2?'#d62828':'#1d3a8a'}"/>`).join('')}`+who('danial',210,108,.82)+who('meiling',275,108,.82)+who('ravi',340,108,.82)+(n?[[60,40],[150,20],[260,30]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="14" fill="none" stroke="${['#ffd23f','#ff8fae','#7cc8ff'][a%3]}" stroke-width="3" stroke-dasharray="3 5"/>`).join(''):'')}
+});
+Object.assign(KX,{jalan:110,pantai:110,pasarmalam:100,lif:110,taman:110,rj:110,rjcny:110,rjdeep:110,kaamatan:110,dataran:120});
+function bgArt(sky){const k=SKY[sky],night=sky>=4,el=document.getElementById('bgart');if(!el)return;
+el.innerHTML=`<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${night?[...Array(40)].map((_,j)=>{const x=(j*137)%1200,y=(j*89)%480;return `<circle cx="${x}" cy="${y}" r="${1+(j%3)*.7}" fill="#fff" opacity="${.35+(j%4)*.15}"/>`}).join('')+`<path d="M1110 280 a46 46 0 1 1 -34 -46 a34 34 0 1 0 34 46z" fill="${k[2]}"/>`:`<g class="drift"><ellipse cx="160" cy="120" rx="80" ry="24" fill="#fff" opacity=".7"/><ellipse cx="210" cy="104" rx="50" ry="24" fill="#fff" opacity=".7"/><ellipse cx="760" cy="80" rx="70" ry="20" fill="#fff" opacity=".6"/><ellipse cx="1040" cy="200" rx="90" ry="24" fill="#fff" opacity=".55"/><ellipse cx="480" cy="230" rx="60" ry="16" fill="#fff" opacity=".45"/></g>`}
+<path d="M0 640 Q150 560 320 610 T660 590 T1000 600 T1200 580 V800 H0Z" fill="${night?'#24305e':'#a6d98f'}"/>
+${[[70,0],[260,1],[520,0],[790,1],[1010,0],[1150,1]].map(([x,t],j)=>t?`<g transform="translate(${x},${600-(j%2)*14})"><rect x="-6" y="0" width="12" height="60" fill="${night?'#1c2550':'#6aa85a'}"/><circle cx="0" cy="-10" r="34" fill="${night?'#1f2a58':'#6fbf63'}"/><circle cx="-24" cy="6" r="22" fill="${night?'#1c2550':'#5fb058'}"/><circle cx="24" cy="4" r="22" fill="${night?'#222d5c':'#58a852'}"/></g>`:`<g transform="translate(${x},${596-(j%3)*10})"><rect x="-44" y="0" width="88" height="62" rx="4" fill="${night?'#2a3466':'#fff1d2'}"/><path d="M-58 4 L0 -40 L58 4z" fill="${night?'#1c2550':'#e0625a'}"/><rect x="-30" y="16" width="20" height="18" fill="${night?'#ffd56b':'#cdeaff'}" opacity="${night?.85:1}"/><rect x="10" y="16" width="20" height="18" fill="${night?'#ffd56b':'#cdeaff'}" opacity="${night?.85:1}"/></g>`).join('')}
+<path d="M0 700 Q200 650 420 690 T820 680 T1200 670 V800 H0Z" fill="${night?'#1a2147':'#7cc46b'}"/></svg>`}
+const nurSvg=`<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#ffd6e0"/><path d="M10 30 Q10 8 28 8 Q46 8 46 30 L48 50 Q28 58 8 50Z" fill="#c2185b"/><circle cx="28" cy="28" r="13" fill="#f1c7a0"/><circle cx="23" cy="27" r="1.8" fill="#1d2440"/><circle cx="33" cy="27" r="1.8" fill="#1d2440"/><path d="M23 33 Q28 37 33 33" stroke="#1d2440" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+const spk=`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+function speak(text){try{const sy=window.speechSynthesis;if(!sy)return;sy.cancel();const u=new SpeechSynthesisUtterance(text);const v=sy.getVoices();u.voice=v.find(x=>/^ms/i.test(x.lang))||v.find(x=>/^id/i.test(x.lang))||null;u.lang=u.voice?u.voice.lang:'ms-MY';u.rate=.9;sy.speak(u)}catch(e){}}
+const KEY='hariBaikAdik.v2';
+let DB={p:[],cur:-1,view:'profiles'};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.p))DB=d;else{const o=JSON.parse(localStorage.getItem('hariBaikAdik.v1')||'null');if(o&&o.who){DB.p.push({who:o.who,av:o.av??(o.who==='Aisyah'?2:0),life:0,stk:{},run:null});DB.cur=0;DB.view='home'}}}catch(e){}
+let S=DB.p[DB.cur]||{who:null,av:0};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+// Bunyi: WebAudio, tiada fail luar
+const SND=()=>DB.snd||(DB.snd={m:1,f:1,r:1});
+let AC=null,musT=null,musStep=0,musG=null;
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();musG=AC.createGain();musG.gain.value=.05;musG.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,t0,d,v,type,dest){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(dest||a.destination);o.start(t0);o.stop(t0+d+.05)}
+const NT=n=>440*Math.pow(2,(n-69)/12);
+function sfx(k){if(!SND().f)return;const a=ac();if(!a)return;const t=a.currentTime+.01;
+if(k==='ok')[72,76,79,84].forEach((n,j)=>tone(NT(n),t+j*.09,.35,.16));
+if(k==='no')[67,64].forEach((n,j)=>tone(NT(n),t+j*.16,.3,.1,'sine'));
+if(k==='tap')tone(NT(84),t,.08,.06,'sine');
+if(k==='stk')[88,91,96].forEach((n,j)=>tone(NT(n),t+.4+j*.07,.25,.07,'sine'));
+if(k==='end')[60,64,67,72,67,72,76].forEach((n,j)=>tone(NT(n),t+j*.13,.45,.13))}
+const MEL=[[72,76,79,76],[74,77,81,77],[72,76,79,84],[79,76,74,72],[69,72,76,72],[71,74,77,74],[72,76,79,76],[74,71,67,-1]];
+const BAS=[48,50,48,43,45,43,48,43];
+function musTick(){const a=AC;if(!a||!SND().m)return;const t=a.currentTime+.05,bar=MEL[Math.floor(musStep/4)%8],n=bar[musStep%4];
+if(n>0)tone(NT(n),t,.5,.5,'sine',musG);if(musStep%4===0)tone(NT(BAS[Math.floor(musStep/4)%8]),t,1.6,.6,'triangle',musG);musStep++}
+function musSync(){if(SND().m&&AC){if(!musT)musT=setInterval(musTick,420)}else if(musT){clearInterval(musT);musT=null}}
+function ctlPaint(){const o=SND();[['tMus','m'],['tSfx','f'],['tRead','r']].forEach(([id,k])=>{const b=document.getElementById(id);if(b){b.classList.toggle('off',!o[k]);b.setAttribute('aria-pressed',o[k]?'true':'false')}})}
+[['tMus','m'],['tSfx','f'],['tRead','r']].forEach(([id,k])=>{const b=document.getElementById(id);if(b)b.onclick=()=>{const o=SND();o[k]=o[k]?0:1;save();ac();musSync();ctlPaint();if(k==='r'&&!o.r)try{speechSynthesis.cancel()}catch(e){}}});
+document.addEventListener('pointerdown',e=>{if(!AC){ac();musSync()}if(e.target.closest('button'))sfx('tap')},true);
+let lastRead='';
+
+window.claude?.hot?.snapshot?.(()=>DB);
+const app=document.getElementById('app');
+const CS=()=>SERIES[S.cs||0].sc;const sid=(si,j,m)=>si?si+':'+j+'-'+m:j+'-'+m;
+const norm=p=>{p.runs=p.runs||{};if(p.run){p.runs[0]=p.run;delete p.run}p.cs=p.cs||0;if(p.av===1)p.av=0;if(p.av===3)p.av=2;p.stk=p.stk||{};return p};
+const nm=t=>String(t).replace(/Adik/g,S.who||'Adik');
+const shuffle=n=>{const a=[...Array(n).keys()];for(let j=n-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}return a};
+const stkCount=p=>Object.keys(p.stk||{}).length;
+const runStars=()=>S.runs[S.cs||0]?S.runs[S.cs||0].stars.reduce((a,b)=>a+(b||0),0):0;
+function bg(sky){bgArt(sky);const k=SKY[sky];document.body.style.setProperty('--sky1',k[0]);document.body.style.setProperty('--sky2',k[1]);document.querySelector('.top h1').style.color=sky>=4?'#fff':'#1d2440'}
+function head(){const t=document.getElementById('total'),tr=document.getElementById('track');
+if(DB.view==='play'||DB.view==='end'){t.style.display='';t.innerHTML=starSvg(true).replace('<svg','<svg width="22" height="22"')+runStars()+' bintang';tr.style.display='';const r=S.runs[S.cs||0];tr.innerHTML=CS().map((_,j)=>`<i class="${j<r.i||r.done?'done':j===r.i?'now':''}" title="${esc(CS()[j].h)}"></i>`).join('')}
+else if(S.who&&DB.view==='home'){t.style.display='';t.innerHTML=starSvg(true).replace('<svg','<svg width="22" height="22"')+(S.life||0)+' bintang terkumpul';tr.style.display='none'}
+else{t.style.display='none';tr.style.display='none'}}
+function go(v){DB.view=v;save();render();window.scrollTo({top:0})}
+function render(){ctlPaint();DB.p.forEach(norm);S=DB.p[DB.cur]||{who:null,av:0,runs:{},cs:0};if(!S.who&&DB.view!=='new')DB.view='profiles';
+({profiles,new:newProf,home,play,end})[DB.view]?.()}
+// ---------- profiles
+function profiles(){bg(0);head();if(!DB.p.length)return go('new');
+app.innerHTML=`<section class="start"><h2>Siapa yang bermain hari ini?</h2><p>Setiap anak ada bilik, bintang dan pelekat sendiri.</p>
+<div class="profs">${DB.p.map((p,n)=>`<div class="prof"><button class="pick" data-p="${n}"><svg viewBox="-40 -30 80 132">${kid(0,0,1,false,p.av)}</svg>${esc(p.who)}<span class="note" style="display:block">${p.life||0} bintang · ${stkCount(p)}/${NSTK} pelekat</span></button><button class="del" data-d="${n}">Padam</button></div>`).join('')}
+${DB.p.length<3?`<button class="pick add" id="add"><span style="font-size:48px;line-height:1">+</span>Tambah anak</button>`:''}</div>
+<p class="note" style="margin-top:16px">Untuk ibu bapa: maksimum 3 anak. Semua data disimpan dalam peranti ini sahaja. <button class="linkbtn" id="ib0">Ruang ibu bapa</button></p></section>`;document.getElementById('ib0').onclick=()=>pintu(ibubapa);
+app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{DB.cur=+b.dataset.p;go('home')});
+app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){DB.p.splice(+b.dataset.d,1);DB.cur=-1;save();profiles()}else{b.dataset.sure=1;b.textContent='Pasti padam? Ketik lagi'}});
+const a=document.getElementById('add');if(a)a.onclick=()=>go('new')}
+function newProf(){bg(0);head();let av=0;
+app.innerHTML=`<section class="start"><h2>Jom lalui satu hari yang baik!</h2><p>Dari bangun tidur hingga tidur semula. Pilih jawapan yang betul. Kalau tersilap, Kak Nur akan bantu.</p>
+<label for="nama" class="lbl">Siapa nama kamu?</label>
+<input id="nama" maxlength="14" autocomplete="off" placeholder="Tulis nama di sini">
+<h3 style="margin:0 0 10px">Pilih avatar</h3><div class="picks">${[0,2].map(n=>`<button class="pick${n===av?' sel':''}" data-a="${n}" aria-pressed="${n===av}"><svg viewBox="-40 -30 80 132">${kid(0,0,1,false,n)}</svg>${AV[n].g?'Perempuan':'Lelaki'}</button>`).join('')}</div>
+<p id="err" class="note" style="color:var(--no);min-height:1.5em;margin:10px 0 0"></p>
+<div class="row" style="margin-top:6px"><button class="btn" id="mula">Simpan dan mula</button>${DB.p.length?'<button class="btn alt" id="batal">Batal</button>':''}</div></section>`;
+app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{av=+b.dataset.a;app.querySelectorAll('.pick').forEach(x=>{const on=x===b;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)})});
+const ok=()=>{const n=document.getElementById('nama').value.trim().replace(/\s+/g,' ');if(!n){document.getElementById('err').textContent='Tulis nama dahulu ya.';document.getElementById('nama').focus();return}DB.p.push({who:n,av,life:0,stk:{},runs:{},cs:0});DB.cur=DB.p.length-1;if(!penuh()){S=DB.p[DB.cur];mulaSiri(DEMO_I)}else go('home')};
+document.getElementById('mula').onclick=ok;document.getElementById('nama').onkeydown=e=>{if(e.key==='Enter')ok()};
+const c=document.getElementById('batal');if(c)c.onclick=()=>go('profiles')}
+// ---------- home: bilik Adik
+function roomSvg(){const L=S.life||0,has=n=>L>=DECOR[n][0];return `<svg viewBox="0 0 400 260" role="img" aria-label="Bilik ${esc(S.who)}"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SKY[2][0]}"/><stop offset="1" stop-color="${SKY[2][1]}"/></linearGradient></defs>${room(2,'#ffe7c9','#d99a62')}
+${has(7)?`<path d="M24 22 h24 v104 q-20 -50 -24 -104z" fill="#ff8fae"/><path d="M156 22 h-24 q-4 54 -24 104 h48z" fill="#7cc8ff" opacity=".9"/><path d="M24 22 h132 v10 h-132z" fill="#ffc531"/>`:''}
+${has(1)?`<path d="M170 20 Q260 44 390 18" stroke="#8a7b6b" stroke-width="1.5" fill="none"/>${[190,215,240,265,290,315,340,365].map((x,j)=>`<circle cx="${x}" cy="${26+Math.sin(j)*4+ (j>2&&j<6?6:2)}" r="4" fill="${['#ffc531','#ff8fae','#7cc8ff'][j%3]}"/>`).join('')}`:''}
+${has(0)?`<g><rect x="186" y="44" width="62" height="46" rx="4" fill="#fff" stroke="#e0625a" stroke-width="3"/><text x="217" y="74" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="18" fill="#1d2440">A B C</text></g>`:''}
+${has(3)?`<g><rect x="300" y="70" width="80" height="120" rx="4" fill="#a8693d"/><rect x="306" y="76" width="68" height="34" fill="#7a4d2e"/><rect x="306" y="116" width="68" height="34" fill="#7a4d2e"/><rect x="306" y="156" width="68" height="28" fill="#7a4d2e"/>${[0,1,2,3,4].map(j=>`<rect x="${310+j*12}" y="${82+(j%2)*4}" width="9" height="${28-(j%2)*4}" fill="${['#e0625a','#5aa0e6','#ffc531','#3a9d5d','#9f7ae0'][j]}"/>`).join('')}${[0,1,2,3].map(j=>`<rect x="${312+j*14}" y="124" width="10" height="26" fill="${['#ffc531','#3a9d5d','#e0625a','#5aa0e6'][j]}"/>`).join('')}</g>`:''}
+${has(2)?`<ellipse cx="200" cy="222" rx="96" ry="18" fill="#9f7ae0"/><ellipse cx="200" cy="222" rx="70" ry="12" fill="#ffc531"/><ellipse cx="200" cy="222" rx="40" ry="7" fill="#ff8fae"/>`:''}
+<rect x="170" y="150" width="120" height="50" rx="10" fill="#7fb7e8"/><rect x="160" y="124" width="14" height="78" rx="6" fill="#a8693d"/><rect x="178" y="138" width="40" height="18" rx="8" fill="#fff"/><rect x="210" y="150" width="80" height="34" rx="10" fill="#ff9fb8"/>
+${has(5)?`<g transform="translate(262,140)"><ellipse cx="0" cy="8" rx="16" ry="10" fill="#f4a259"/><circle cx="0" cy="-4" r="10" fill="#f4a259"/><path d="M-9 -10 l3 -9 l5 6z M9 -10 l-3 -9 l-5 6z" fill="#f4a259"/><circle cx="-4" cy="-5" r="1.6" fill="#1d2440"/><circle cx="4" cy="-5" r="1.6" fill="#1d2440"/></g>`:''}
+${has(4)?`<g transform="translate(36,150)"><path d="M0 40 h30 l-4 -26 h-22z" transform="translate(-15,0)" fill="#e0625a"/><path d="M0 14 q-20 -20 -4 -40 q4 18 4 40z M0 14 q20 -20 4 -40 q-4 18 -4 40z" fill="#3a9d5d"/><circle cx="0" cy="-30" r="6" fill="#ffc531"/></g>`:''}
+${has(6)?`<g transform="translate(130,170)"><path d="M0 -26 q8 10 8 26 h-16 q0 -16 8 -26z" fill="#fff" stroke="#c7cbd8"/><circle cx="0" cy="-8" r="3" fill="#5aa0e6"/><path d="M-8 0 l-6 8 h6z M8 0 l6 8 h-6z" fill="#e0625a"/></g>`:''}
+${kid(110,118,.85,false)}</svg>`}
+function home(){bg(2);head();const L=S.life||0,nx=DECOR.find(d=>L<d[0]);
+const sstk=n=>Object.keys(S.stk).filter(k=>n?k.startsWith(n+':'):!k.includes(':')).length;
+app.innerHTML=`<div class="game"><div class="pic">${roomSvg()}<div class="cap"><div class="time">${nx?`${nx[0]-L} bintang lagi untuk buka: ${esc(nx[1])}`:'Semua hiasan bilik sudah dibuka!'}</div><h2>Bilik ${esc(S.who)}</h2></div></div>
+<div class="panel"><h3 style="margin:0 0 10px;font-size:24px">Pilih siri</h3><div class="siri">${[DEMO_I,0,1,2,3,4].map(n=>[SERIES[n],n]).map(([x,n])=>{const r=S.runs[n]&&!S.runs[n].done?S.runs[n]:null;return x.demo?`<button class="ch demo" data-s="${n}"><b>★</b><span>${esc(x.n)}<small>${r?`Sambung babak ${r.i+1} daripada ${x.sc.length}`:'PERCUMA · 5 babak · kira-kira 5 minit'}</small></span></button>`:x.sc&&terkunci(n)?`<button class="ch buy" data-buy="${n}"><b>🔒</b><span>${esc(x.n)}<small>${esc(SINFO[n].tz)}</small></span></button>`:x.sc?`<button class="ch" data-s="${n}"><b>${n+1}</b><span>${esc(x.n)}<small>${r?`Sambung babak ${r.i+1} daripada ${x.sc.length}`:`12 babak · ${sstk(n)}/36 pelekat`}</small></span></button>`:`<div class="ch lock"><b>${n+1}</b><span>${esc(x.n)}<small>Akan datang</small></span></div>`}).join('')}</div>
+<div class="row"><button class="btn alt" id="buku">Buku Pelekat (${stkCount(S)}/${NSTK})</button><button class="btn alt" id="tukar">Tukar pemain</button><button class="btn alt" id="ib">Untuk ibu bapa</button></div></div></div>`;
+app.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>pintu(kedai));document.getElementById('ib').onclick=()=>pintu(ibubapa);
+app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>mulaSiri(+b.dataset.s));
+document.getElementById('buku').onclick=()=>book();document.getElementById('tukar').onclick=()=>{DB.cur=-1;go('profiles')}}
+function book(){app.innerHTML=`<section class="start" style="max-width:960px"><h2>Buku Pelekat ${esc(S.who)}</h2><p>${stkCount(S)} daripada ${NSTK} pelekat. Main semula untuk jumpa situasi baharu.</p>
+${SERIES.filter(x=>x.sc&&!x.demo).map((x,si)=>`<h3 style="margin:18px 0 0">Siri ${si+1}: ${esc(x.n)}</h3><div class="book">${x.sc.map((b,j)=>b.v.map((v,m)=>S.stk[sid(si,j,m)]?`<div>${esc(v.st)}<br><span style="font-weight:600">${esc(b.h)}</span></div>`:`<div class="low">?<br><span style="font-weight:600">${esc(b.h)}</span></div>`).join('')).join('')}</div>`).join('')}
+<div class="row"><button class="btn" id="back">Kembali ke bilik</button></div></section>`;document.getElementById('back').onclick=()=>home()}
+// ---------- versi penuh, pintu ibu bapa, salinan kemajuan
+const CFG={harga:'RM19.90',beli:'https://limadigitalventures.bcl.my/form/hari-baik-adik',api:'',pwa:true,privasi:'privasi.html',lapor:''}; // beli: letak pautan halaman bayaran (contohnya ToyyibPay) di sini
+const KA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',KSALT='hba-2026-adab';
+function fnv(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
+const kodBersih=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^HBA/,'');
+function kodSah(c){const b=kodBersih(c);if(b.length!==8||[...b].some(x=>!KA.includes(x)))return false;const q=fnv('HBA'+b.slice(0,6)+KSALT)%961;return b.slice(6)===KA[Math.floor(q/31)]+KA[q%31]}
+const kodCantik=c=>{const b=kodBersih(c);return 'HBA-'+b.slice(0,4)+'-'+b.slice(4)};
+const penuh=()=>!!DB.full;
+const terkunci=n=>!SERIES[n]?.demo&&!penuh();
+const devId=()=>DB.dev||(DB.dev=Math.random().toString(36).slice(2,10)+Date.now().toString(36));
+function modal(html){let m=document.getElementById('modal');if(!m){m=document.createElement('div');m.id='modal';document.body.appendChild(m)}m.innerHTML=`<div class="mbg"><div class="mbox pop" role="dialog" aria-modal="true">${html}</div></div>`;return m}
+const tutup=()=>{const m=document.getElementById('modal');if(m)m.remove()};
+function pintu(cb){const a=5+Math.floor(Math.random()*5),b=6+Math.floor(Math.random()*4);
+modal(`<h3>Untuk ibu bapa</h3><p>Sila jawab soalan ini untuk teruskan.</p><p style="font:800 28px 'Baloo 2',sans-serif;margin:6px 0">${a} + ${b} = ?</p><input id="pj" inputmode="numeric" autocomplete="off" class="inp" aria-label="Jawapan"><p class="note" id="pe"></p><div class="row"><button class="btn" id="pok">Teruskan</button><button class="btn alt" id="pno">Batal</button></div>`);
+const i=document.getElementById('pj');i.focus();const ok=()=>{if(+i.value===a+b){tutup();cb()}else{document.getElementById('pe').textContent='Jawapan belum betul. Cuba lagi.';i.value='';i.focus()}};
+document.getElementById('pok').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()};document.getElementById('pno').onclick=tutup}
+async function aktifkan(kod,msgEl){const k=kodBersih(kod);if(!kodSah(k)){msgEl.textContent='Kod tidak sah. Semak semula huruf dan nombor.';return false}
+let st='ok',ep='';if(CFG.api){try{const r=await fetch(CFG.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kod:kodCantik(k),peranti:devId()})});const j=await r.json();if(!j.ok){msgEl.textContent=j.mesej||'Kod tidak dapat diaktifkan.';return false}ep=j.emelTopeng||''}catch(e){st='tunda'}}
+DB.full={kod:kodCantik(k),t:Date.now(),semak:st,emelP:ep};save();return true}
+async function semakTunda(){if(!CFG.api||!DB.full||DB.full.semak!=='tunda'||!navigator.onLine)return;try{const r=await fetch(CFG.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kod:DB.full.kod,peranti:devId()})});const j=await r.json();if(j.ok){DB.full.semak='ok'}else{DB.full=null}save();render()}catch(e){}}
+function kedai(){bg(3);head();app.innerHTML=`<section class="start pop"><h2>Versi Penuh Hari Baik Adik</h2>
+${penuh()?`<p><strong>Versi penuh sudah aktif dalam peranti ini.</strong> Kod: ${esc(DB.full.kod)}</p>`:`<p>Slot percubaan percuma. Versi penuh membuka kelima-lima siri untuk semua anak dalam peranti ini.</p>
+<ul class="faedah"><li>5 siri, 60 babak dan 180 situasi. Setiap pusingan berbeza</li><li>180 pelekat dan bilik Adik yang boleh dihias</li><li>Laporan ibu bapa di akhir setiap siri</li><li>Hingga 3 anak dalam satu peranti</li><li>Sekali bayar, tiada iklan, tiada langganan</li></ul><h3 style="margin:14px 0 8px">5 dunia dalam versi penuh</h3>${duniaKad()}<table class="nilai"><tr><th>Siri</th><th>Nilai yang dipelajari</th></tr>${SINFO.map((x,n)=>`<tr><td>${n+1}. ${esc(SERIES[n].n)}</td><td>${esc(x.nl)}</td></tr>`).join('')}</table>
+<p style="font:800 30px 'Baloo 2',sans-serif;margin:8px 0">${esc(CFG.harga)} <span class="note" style="font:700 15px Nunito,sans-serif">sekali bayar</span></p>
+${CFG.beli?`<div class="row"><a class="btn" href="${esc(CFG.beli)}" target="_blank" rel="noopener">Beli sekarang</a></div><p class="note">Selepas bayar, kod pengaktifan dihantar kepada anda.</p>`:''}
+<h3 style="margin:18px 0 6px">Sudah ada kod?</h3><div class="row" style="margin:0"><input id="kod" class="inp" placeholder="HBA-XXXX-XXXX" autocomplete="off" autocapitalize="characters" aria-label="Kod pengaktifan"><button class="btn" id="aktif">Aktifkan</button></div><p class="note" id="km"></p>`}
+<div class="row"><button class="btn alt" id="balik">Kembali</button></div></section>`;
+document.getElementById('balik').onclick=()=>go('home');const b=document.getElementById('aktif');
+if(b)b.onclick=async()=>{b.disabled=true;const m=document.getElementById('km');m.textContent='Menyemak...';if(await aktifkan(document.getElementById('kod').value,m)){sfx('end');m.textContent='';const ep=CFG.lapor&&DB.full.emelP;modal(`<h3>Terima kasih!</h3><p>Versi penuh sudah aktif. Semua 5 siri kini terbuka.</p>${ep?`<div class="ortu" style="margin-top:8px"><p style="margin:0 0 8px"><strong>Mahu terima laporan pencapaian anak melalui emel?</strong> Setiap kali anak tamat satu siri, laporan dihantar sendiri ke emel pembelian anda: <strong>${esc(DB.full.emelP)}</strong></p><div class="row" style="margin:0"><button class="btn" id="emya">Ya, hantar kepada saya</button><button class="btn alt" id="emlain">Guna emel lain</button></div></div>`:''}<div class="row"><button class="btn${ep?' alt':''}" id="mok">${ep?'Nanti':'Pergi ke bilik'}</button></div>`);
+document.getElementById('mok').onclick=()=>{tutup();go('home')};if(ep){document.getElementById('emya').onclick=()=>{DB.emelMod='pembeli';DB.emel=null;save();modal(`<h3>Siap!</h3><p>Laporan akan dihantar ke ${esc(DB.full.emelP)} setiap kali anak tamat satu siri. Anda boleh berhenti bila-bila masa di Ruang Ibu Bapa.</p><div class="row"><button class="btn" id="mok2">Pergi ke bilik</button></div>`);document.getElementById('mok2').onclick=()=>{tutup();go('home')}};document.getElementById('emlain').onclick=()=>{tutup();ibubapa()}}}b.disabled=false}}
+const SALIN='HBA1:';
+function eksport(){return SALIN+btoa(unescape(encodeURIComponent(JSON.stringify({v:2,p:DB.p,full:DB.full||null,snd:DB.snd||null}))))}
+function bacaSalinan(t){t=String(t||'').trim();if(!t.startsWith(SALIN))throw 0;const d=JSON.parse(decodeURIComponent(escape(atob(t.slice(SALIN.length)))));if(!Array.isArray(d.p)||d.p.length>3)throw 0;return d}
+function ibubapa(){bg(3);head();app.innerHTML=`<section class="start pop"><h2>Ruang Ibu Bapa</h2>
+<h3>Versi</h3><p>${penuh()?`Versi penuh aktif (kod ${esc(DB.full.kod)}${DB.full.semak==='tunda'?', akan disemak bila ada internet':''}).`:'Versi percuma: slot percubaan sahaja.'}</p><div class="row" style="margin-top:0"><button class="btn alt" id="kd">${penuh()?'Lihat butiran':'Buka versi penuh'}</button></div>
+<h3>Had masa main sehari</h3><p class="note">Kak Nur akan ajak anak berehat bila masa tamat. Hari ini sudah main ${Math.round(masa().ms/60000)} minit.</p><div class="row seg" style="margin-top:0">${[[0,'Tiada had'],[15,'15 minit'],[20,'20 minit'],[30,'30 minit']].map(([m,l])=>`<button class="btn alt${(DB.had||0)===m?' on':''}" data-had="${m}">${l}</button>`).join('')}</div>
+<h3>Laporan automatik ke emel</h3>${!CFG.lapor?'<p class="note">Ciri ini akan berfungsi selepas game dimuat naik ke laman web sendiri.</p>':!penuh()?'<p class="note">Ciri versi penuh: setiap kali anak tamat satu siri, laporan pencapaian dihantar sendiri ke emel anda.</p>':DB.emelMod==='pembeli'&&!DB.emel?`<p class="note">Laporan dihantar ke emel pembelian <strong>${esc(DB.full.emelP||'')}</strong> setiap kali anak tamat satu siri.</p><div class="row" style="margin-top:0"><button class="btn alt" id="empadam">Berhenti hantar emel</button></div>`:DB.emel?`<p class="note">Laporan dihantar ke <strong>${esc(DB.emel)}</strong> setiap kali anak tamat satu siri.</p><div class="row" style="margin-top:0"><button class="btn alt" id="empadam">Berhenti hantar emel</button></div>`:`<p class="note">Setiap kali anak tamat satu siri, laporan pencapaian dihantar sendiri ke emel anda.</p>${DB.full.emelP?`<div class="row" style="margin-top:0"><button class="btn" id="empb">Guna emel pembelian (${esc(DB.full.emelP)})</button></div><p class="note">Atau masukkan emel lain (disimpan dalam peranti ini sahaja):</p>`:''}<input id="emel" class="inp" type="email" placeholder="emel@contoh.com" autocomplete="email" aria-label="Emel ibu bapa"><label class="note" style="display:flex;gap:8px;align-items:flex-start;margin-top:8px"><input type="checkbox" id="emsetuju" style="margin-top:4px"> Saya ibu atau bapa, dan setuju laporan anak dihantar ke emel ini.</label><div class="row" style="margin-top:6px"><button class="btn" id="emsimpan">Simpan emel</button></div><p class="note" id="emm"></p>`}
+<h3>Laporan anak</h3>${DB.p.map((p,n)=>`<p class="note"><strong>${esc(p.who)}</strong>: ${p.life||0} bintang, ${stkCount(p)}/${NSTK} pelekat.</p>`).join('')}
+<h3>Simpan salinan kemajuan</h3><p class="note">Kemajuan disimpan dalam pelayar ini sahaja. Jika cache dipadam atau tukar telefon, kemajuan hilang. Salin kod di bawah dan simpan, contohnya dalam nota telefon atau emel kepada diri sendiri.</p>
+<textarea id="ex" class="inp" rows="3" readonly>${eksport()}</textarea><div class="row" style="margin-top:6px"><button class="btn alt" id="cp">Salin</button>${CFG.pwa?'<button class="btn alt" id="dl">Muat turun fail</button>':''}</div><p class="note" id="cpm"></p>
+<h3>Pulihkan kemajuan</h3><p class="note">Tampal kod salinan atau pilih fail. Kemajuan sekarang dalam peranti ini akan diganti.</p><textarea id="im" class="inp" rows="3" placeholder="HBA1:..."></textarea><div class="row" style="margin-top:6px"><input type="file" id="fi" accept=".txt,text/plain" aria-label="Pilih fail salinan"><button class="btn alt" id="pl">Pulihkan</button></div><p class="note" id="plm"></p>
+<h3>Privasi</h3><p class="note">Game ini tidak mengumpul data peribadi. Nama anak, bintang dan pelekat disimpan dalam peranti ini sahaja dan tidak dihantar ke mana-mana. Tiada iklan, tiada sembang dan tiada akaun. Semasa mengaktifkan versi penuh, hanya kod dan nombor rawak peranti dihantar untuk semakan. Jika ibu bapa memilih laporan emel, emel itu dihantar ke server hanya untuk menghantar laporan dan tidak disimpan di sana.${CFG.privasi?` <a href="${esc(CFG.privasi)}" target="_blank" rel="noopener">Dasar privasi penuh</a>`:''}</p>
+<h3>Tentang</h3><p class="note">Hari Baik Adik: game adab harian untuk kanak-kanak 5 hingga 9 tahun. 5 siri, 60 babak, 180 situasi. Bincang bersama anak selepas setiap siri untuk hasil terbaik.</p>
+<div class="row"><button class="btn" id="balik">Kembali</button></div></section>`;
+const $=id=>document.getElementById(id);if($('emsimpan'))$('emsimpan').onclick=()=>{const e=$('emel').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){$('emm').textContent='Emel tidak sah.';return}if(!$('emsetuju').checked){$('emm').textContent='Sila tandakan persetujuan dahulu.';return}DB.emel=e;DB.emelMod=null;save();ibubapa()};if($('empadam'))$('empadam').onclick=()=>{DB.emel=null;DB.emelMod=null;save();ibubapa()};if($('empb'))$('empb').onclick=()=>{DB.emelMod='pembeli';DB.emel=null;save();ibubapa()};app.querySelectorAll('[data-had]').forEach(b=>b.onclick=()=>{DB.had=+b.dataset.had;save();ibubapa()});$('balik').onclick=()=>go(S.who?'home':'profiles');$('kd').onclick=kedai;
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('ex').value);$('cpm').textContent='Disalin.'}catch(e){$('ex').select();$('cpm').textContent='Tekan lama pada kotak dan pilih Salin.'}};
+if($('dl'))$('dl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('ex').value],{type:'text/plain'}));a.download='hari-baik-adik-salinan.txt';document.body.appendChild(a);a.click();a.remove()}catch(e){$('cpm').textContent='Muat turun tidak dapat dibuat di sini. Guna butang Salin.'}};
+$('fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('im').value=r.result};r.readAsText(f)};
+let yakin=false;$('pl').onclick=()=>{let d;try{d=bacaSalinan($('im').value)}catch(e){$('plm').textContent='Kod salinan tidak sah.';return}if(!yakin){yakin=true;$('pl').textContent='Tekan sekali lagi untuk ganti';$('plm').textContent=`Salinan ini ada ${d.p.length} anak: ${d.p.map(p=>p.who).join(', ')}.`;return}
+DB.p=d.p;if(d.full&&kodSah(d.full.kod))DB.full=d.full;if(d.snd)DB.snd=d.snd;DB.cur=-1;save();go('profiles')}}
+let pasangEv=null;
+function pasangBanner(){if(!CFG.pwa||DB.pasang)return;if(document.getElementById('modal')){setTimeout(pasangBanner,20000);return}const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),solo=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(solo)return;if(!pasangEv&&!ios)return;
+modal(`<h3>Pasang di skrin utama?</h3><p>${pasangEv?'Ikon Hari Baik Adik akan muncul di skrin telefon. Anak boleh buka terus, walaupun tanpa internet.':'Tekan butang Kongsi di bawah, kemudian pilih "Add to Home Screen" (Tambah ke Skrin Utama).'}</p><div class="row">${pasangEv?'<button class="btn" id="psg">Pasang</button>':''}<button class="btn alt" id="pnt">${pasangEv?'Nanti':'Faham'}</button></div>`);
+const p=document.getElementById('psg');if(p)p.onclick=async()=>{tutup();pasangEv.prompt();try{await pasangEv.userChoice}catch(e){}DB.pasang=1;save();pasangEv=null};document.getElementById('pnt').onclick=()=>{tutup();DB.pasang=1;save()}}
+if(CFG.pwa){window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pasangEv=e;setTimeout(pasangBanner,1500)});if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});setTimeout(()=>{if(/iphone|ipad|ipod/i.test(navigator.userAgent))pasangBanner()},2500);window.addEventListener('online',semakTunda);setTimeout(semakTunda,3000)}
+
+// ---------- slot percubaan percuma
+const DEMO_SRC=[[0,0,0,'Bangun awal dan bersyukur'],[0,3,1,'Memilih makanan yang sihat'],[3,1,0,'Keselamatan jalan raya'],[4,4,0,'Menghormati budaya kawan berbilang kaum'],[1,8,0,'Sayang haiwan dan bertanggungjawab']];
+const DEMO=DEMO_SRC.map(([si,j,m,nl])=>{const b=SERIES[si].sc[j];return Object.assign({},b,{v:[b.v[m]],src:[si,j,m],nilai:nl})});
+const SINFO=[{tz:'Hari di sekolah. Siapa kawan baru Adik?',nl:'Kebersihan, hormat ibu bapa dan guru, tanggungjawab',th:5},{tz:'Comel hilang di kampung! Bantu Atuk mencarinya.',nl:'Hormat orang tua, sayang haiwan, jaga alam',th:8},{tz:'Puasa penuh pertama Adik dan pagi Raya yang meriah!',nl:'Puasa, sedekah, bermaafan, berjimat',th:10},{tz:'Hari keluarga ke pantai. Adik tahu cara selamat?',nl:'Orang asing, jalan raya, air, api, nombor 999',th:2},{tz:'Rumah terbuka Mei Ling, Ravi dan Jenny. Jom!',nl:'Perpaduan, tolong-menolong, hormat kepercayaan lain',th:4}];
+SERIES.push({n:'Jom Cuba! Pengembaraan Kecil',sc:DEMO,demo:1});
+const DEMO_I=SERIES.length-1;
+let uidN=0;
+function sceneOf(sc,i){const b=sc[i],k=SKY[b.sky],u='t'+(uidN++);return `<svg viewBox="0 0 400 260" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${k[0]}"/><stop offset="1" stop-color="${k[1]}"/></linearGradient></defs>${P[b.prop](b.sky)}${kid(KX[b.prop],112,.95,b.school)}</svg>`.replace(/id="([\w-]+)"/g,(m,a)=>`id="${a}_${u}"`).replace(/url\(#([\w-]+)\)/g,(m,a)=>`url(#${a}_${u})`)}
+const duniaKad=()=>`<div class="dunia">${SERIES.slice(0,5).map((x,n)=>`<div class="dk">${sceneOf(x.sc,SINFO[n].th)}<div class="dkt"><b>${penuh()?'':'🔒 '}Siri ${n+1}</b>${esc(x.n)}<small>${esc(SINFO[n].tz)}</small></div></div>`).join('')}</div>`;
+function mulaSiri(si){if(habis()){go('home');return rehatModal()}S.cs=si;const r=S.runs[si];if(!r||r.done){const sc=SERIES[si].sc;S.runs[si]={i:0,pick:sc.map((bb,j)=>{const un=bb.v.map((_,m)=>m).filter(m=>!S.stk[sid(si,j,m)]);const pool=un.length?un:bb.v.map((_,m)=>m);return pool[Math.floor(Math.random()*pool.length)]}),stars:[],done:false,st:null,news:[],life0:S.life||0}}
+go('play');
+if(SERIES[si].demo&&S.runs[si].i===0&&!S.runs[si].st?.m){const t=`Hai ${S.who}! Saya Kak Nur. Jom ikut pengembaraan kecil: bangun pagi, sarapan, melintas jalan, beraya di rumah Mei Ling, dan... ada sesuatu yang berlaku di kampung Atuk! Setiap pilihan yang baik, dapat bintang dan pelekat.`;
+modal(`<div class="nur happy">${nurSvg}<p><strong>Kak Nur</strong>${esc(t)}</p></div><div class="row"><button class="btn" id="jom">Jom mula!</button></div>`);document.getElementById('jom').onclick=()=>{tutup();if(SND().r)speak(t)}}}
+function demoEnd(){const R=S.runs[S.cs];sfx('end');bg(4);head();S.demoDone=1;save();const tot=runStars(),first=R.stars.filter(x=>x===3).length;
+app.innerHTML=`<section class="start pop" style="max-width:960px"><h2>Hebat, ${esc(S.who)}! Pengembaraan pertama selesai!</h2>
+<div class="row" style="margin:0 0 8px"><div class="stars">${starSvg(true)}</div><span style="font:800 34px 'Baloo 2',sans-serif">${tot} / ${CS().length*3} bintang</span></div>
+<div class="cliff pop"><svg viewBox="0 0 200 120" aria-hidden="true"><rect width="200" height="120" rx="16" fill="#2c3866"/>${[[20,20],[60,14],[150,24],[180,50],[110,10]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1.8" fill="#fff"/>`).join('')}<path d="M172 30 a12 12 0 1 1 -9 -12 a9 9 0 1 0 9 12z" fill="#f4f1c9"/><path d="M0 92 Q60 78 120 90 T200 86 V120 H0Z" fill="#24402f"/>${cat(70,84,1.3)}<text x="126" y="84" font-size="54" font-weight="800" fill="#ffd23f" font-family="sans-serif">?</text></svg>
+<div><h3>Eh, Comel masih belum pulang!</h3><p>Di mana Comel? Atuk perlukan bantuan ${esc(S.who)} di kampung. Cerita ini bersambung dalam <strong>Siri 2: Hujung Minggu di Kampung Atuk</strong>.</p></div></div>
+<p>${R.news.length?`Pelekat baharu: ${R.news.map(esc).join(', ')}. Semua pelekat kekal dalam Buku Pelekat ${esc(S.who)}.`:''}</p>
+<h3 style="margin:18px 0 8px">${penuh()?'Semua dunia sudah dibuka. Pilih yang seterusnya!':`Dunia yang menunggu ${esc(S.who)}`}</h3>${duniaKad()}
+${penuh()?'':`<div class="ortu"><h3>Untuk ibu bapa: laporan ringkas</h3>
+<p><strong>${esc(S.who)} memilih jawapan baik pada cubaan pertama dalam ${first} daripada ${CS().length} babak.</strong> Nilai yang dilatih hari ini:</p>
+<ul class="faedah">${CS().map((b,j)=>`<li>${esc(b.nilai)} ${'★'.repeat(R.stars[j]||0)}</li>`).join('')}</ul>
+<p>Versi penuh ada <strong>5 siri, 60 babak, 180 situasi dan 180 pelekat</strong>, dengan laporan seperti ini di akhir setiap siri, yang boleh dihantar terus ke emel anda secara automatik. Setiap pusingan memberi situasi berbeza, jadi anak boleh ulang main.</p>
+<p style="font:800 26px 'Baloo 2',sans-serif;margin:6px 0">${esc(CFG.harga)} sekali bayar <span class="note" style="font:700 15px Nunito,sans-serif">kira-kira 33 sen satu babak · hingga 3 anak · tiada iklan · tiada langganan</span></p>
+<p><strong>Soalan untuk makan malam:</strong> tanya ${esc(S.who)}, "${esc(soalanMalam(CS(),R).q)}" Biar ${esc(S.who)} terangkan kenapa.</p>
+<div class="row"><button class="btn" id="lihat">Lihat versi penuh</button></div></div>`}
+<div class="row"><button class="btn${penuh()?'':' alt'}" id="home">Pergi ke bilik</button></div></section>`;
+pasangWa(CS(),R,'Pengembaraan Kecil (percubaan)');document.getElementById('home').onclick=()=>{S.runs[S.cs]=null;go('home')};const l=document.getElementById('lihat');if(l)l.onclick=()=>pintu(kedai)}
+
+// ---------- main sendiri: ikon, dengar pilihan, had masa, laporan
+const IKON=[[/gosok gigi|berus gigi/i,'🪥'],[/mandi/i,'🚿'],[/wuduk/i,'💧'],[/basuh|sabun|cuci/i,'🧼'],[/solat|sembahyang|surau|masjid|imam|terawih/i,'🕌'],[/doa|bismillah|alhamdulillah|berzikir|takbir/i,'🤲'],[/mengaji|al-quran|quran|membaca|baca buku|buku|cerita/i,'📖'],[/tablet|telefon|game|internet|mesej|video|tv\b|televisyen/i,'📱'],[/tidur|selimut|bantal|katil/i,'🛏️'],[/kasut/i,'👟'],[/beg\b/i,'🎒'],[/baju|pakaian|tudung|songkok/i,'👕'],[/sampah|\btong\b/i,'🗑️'],[/sapu|penyapu|mop/i,'🧹'],[/sayur/i,'🥦'],[/\bbuah|pisang|limau|rambutan|epal/i,'🍎'],[/gula-gula|coklat|aiskrim|keropok|kuih|muruku/i,'🍬'],[/susu/i,'🥛'],[/\bair\b|minum/i,'🥤'],[/nasi|makan|sarapan|juadah|bubur|lauk|roti|berbuka|sahur/i,'🍚'],[/duit|wang|rm\d|syiling|sedekah|tabung|angpau/i,'🪙'],[/lintas|jalan raya|lampu isyarat|zebra/i,'🚸'],[/kereta|tali pinggang/i,'🚗'],[/lif\b|butang/i,'🛗'],[/\bapi\b|mancis|asap|kebakaran|dapur|kuali/i,'🔥'],[/999|polis|bomba|ambulans|pengawal|beruniform/i,'🚓'],[/pintu|ketuk/i,'🚪'],[/lampu|suis|kipas/i,'💡'],[/kucing|comel/i,'🐱'],[/ayam|itik|haiwan/i,'🐔'],[/pokok|tanam|siram|bunga|pasu|rumput/i,'🌱'],[/sungai|kolam|laut|ombak|pantai|berenang/i,'🌊'],[/topi|krim|payung|teduh/i,'🧢'],[/bola/i,'⚽'],[/beratur|tunggu|giliran|barisan/i,'⏳'],[/salam|cium tangan|bersalaman/i,'🤝'],[/tolong|bantu|angkat|hulur|kongsi|ajak|beri/i,'🙋'],[/cikgu|kelas|sekolah|kerja rumah|pensel|pemadam/i,'✏️'],[/bendera/i,'🇲🇾'],[/lari|berlari|kejar/i,'🏃'],[/main/i,'🧸']];
+const ikon=t=>{for(const [r,e] of IKON)if(r.test(t))return e;return ''};
+const ikS=t=>{const e=ikon(t);return e?`<i class="ik" aria-hidden="true">${e}</i>`:''};
+const sayB=(t,l)=>`<button class="say sm" data-say="${esc(t)}" aria-label="Dengar ${esc(l)}">${spk}</button>`;
+const hariIni=()=>new Date().toLocaleDateString('en-CA');
+const masa=()=>{if(!DB.masa||DB.masa.d!==hariIni())DB.masa={d:hariIni(),ms:0};return DB.masa};
+const habis=()=>!!DB.had&&masa().ms>=DB.had*60000;
+setInterval(()=>{if(DB.view==='play'&&!document.hidden&&DB.had){masa().ms+=10000;if(masa().ms%60000===0)save()}},10000);
+function rehatModal(){const t=`Masa bermain hari ini sudah habis, ${S.who||'Adik'}. Jom rehatkan mata, minum air dan bermain di luar. Jumpa esok ya!`;
+modal(`<div class="nur happy">${nurSvg}<p><strong>Kak Nur</strong>${esc(t)}</p></div><div class="row"><button class="btn" id="rok">Baik, Kak Nur!</button></div><p style="text-align:center;margin:8px 0 0"><button class="linkbtn note" id="rtam">Ibu bapa: tambah 10 minit</button></p>`);
+if(SND().r)speak(t);document.getElementById('rok').onclick=()=>{tutup();go('home')};document.getElementById('rtam').onclick=()=>{tutup();pintu(()=>{masa().ms=Math.max(0,masa().ms-600000);save();render()})}}
+function soalanMalam(sc,R){const idx=sc.map((b,j)=>[j,R.stars[j]||0]).sort((a,b)=>a[1]-b[1]||Math.random()-.5)[0][0];const v=sc[idx].v[R.pick[idx]];return {h:sc[idx].h,q:nm(v.q)}}
+function laporanTeks(sc,R,nama){const tot=R.stars.reduce((a,b)=>a+(b||0),0),low=sc.map((b,j)=>[b.h,R.stars[j]||0]).filter(x=>x[1]<3),sm=soalanMalam(sc,R),si=S.cs||0,info=SERIES[si].demo?null:SINFO[si];
+return `🌟 Laporan Hari Baik Adik\n${S.who} selesai: ${nama}\nBintang: ${tot}/${sc.length*3}\n${info?`Nilai: ${info.nl}\n`:sc[0].nilai?`Nilai: ${sc.map(b=>b.nilai).join(', ')}\n`:''}${low.length?`Perlu dibincang: ${low.map(x=>x[0]).join(', ')}\n`:'Semua babak betul pada cubaan pertama!\n'}\n💬 Soalan untuk makan malam (1 minit):\nTanya ${S.who}: "${sm.q}" Biar ${S.who} terangkan kenapa.`}
+async function kongsi(t){try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')}
+const ortuMinit=(sc,R,nama,em)=>{const sm=soalanMalam(sc,R);return `<div class="ortu"><h3>Untuk ibu bapa (1 minit)</h3>${em?'<p><strong>✉️ Laporan ini sudah dihantar secara automatik ke emel ibu bapa.</strong></p>':CFG.lapor&&penuh()?'<p class="note">Mahu laporan dihantar sendiri ke emel? Tetapkan emel di Ruang Ibu Bapa.</p>':''}<p><strong>Soalan untuk makan malam:</strong> tanya ${esc(S.who)}, "${esc(sm.q)}" Biar ${esc(S.who)} terangkan kenapa pilihan itu baik.</p></div>`};
+function pasangWa(sc,R,nama){const b=document.getElementById('wa');if(b)b.onclick=()=>pintu(()=>kongsi(laporanTeks(sc,R,nama)))}
+
+// ---------- laporan emel automatik (versi penuh, perlu server)
+function hantarEmel(sc,R,nama,hiasan){if(!CFG.lapor||!(DB.emel||DB.emelMod==='pembeli')||!penuh()||R.emelOk)return !!R.emelOk;const low=sc.map((b,j)=>[b.h,R.stars[j]||0]).filter(x=>x[1]<3).map(x=>x[0]),si=S.cs||0,info=SERIES[si].demo?null:SINFO[si];
+const p={emel:DB.emel||'',guna:DB.emel?'':'pembeli',kod:DB.full.kod,peranti:devId(),nama:S.who,siri:nama,bintang:R.stars.reduce((a,b)=>a+(b||0),0),maks:sc.length*3,pelekatBaru:R.news.length,jumlahPelekat:stkCount(S),semuaPelekat:NSTK,hiasan:hiasan||'',nilai:info?info.nl:'',bincang:low.join(', '),soalan:soalanMalam(sc,R).q};
+R.emelOk=1;(DB.outbox=DB.outbox||[]).push(p);save();hantarBaris();return true}
+async function hantarBaris(){if(!CFG.lapor||!DB.outbox||!DB.outbox.length||!navigator.onLine)return;while(DB.outbox.length){try{await fetch(CFG.lapor,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(DB.outbox[0])});DB.outbox.shift();save()}catch(e){break}}}
+if(CFG.lapor){window.addEventListener('online',hantarBaris);setTimeout(hantarBaris,4000)}
+(function(){try{const q=new URLSearchParams(location.search),k=q.get('kod');if(!k)return;q.delete('kod');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);if(penuh())return;setTimeout(()=>{if(document.getElementById('modal'))tutup();kedai();const i=document.getElementById('kod'),b=document.getElementById('aktif');if(i&&b){i.value=k;b.click()}},700)}catch(e){}})();
+
+// ---------- play
+function play(){if(terkunci(S.cs||0))return go('home');const R=S.runs[S.cs||0];if(!R)return go('home');if(R.done)return go('end');const b=CS()[R.i],v=b.v[R.pick[R.i]];bg(b.sky);head();
+if(!R.st)R.st={o:shuffle(v.k==='p'?3:v.k==='u'?v.s.length:v.i.length),w:[],m:0,d:[],ok:false,last:null};const T=R.st;
+const qb=`<div class="q"><p>${esc(nm(v.q))}</p><button class="say" id="say" aria-label="Baca soalan">${spk}</button></div>`;
+let body='';
+if(v.k==='p')body=`<div class="choices">${T.o.map((o,n)=>{const c=v.c[o],no=T.w.includes(o),yes=T.ok&&c[1];return `<div class="chw"><button class="ch${no?' no':''}${yes?' yes':''}" data-o="${o}"><b>${'ABC'[n]}</b>${ikS(c[0])}<span>${esc(nm(c[0]))}${no?'<small>Cuba lagi</small>':''}</span></button>${sayB('ABC'[n]+'. '+nm(c[0]),'pilihan '+'ABC'[n])}</div>`}).join('')}</div>`;
+if(v.k==='u')body=`<div class="tag">Susun urutan · ketik langkah yang betul satu per satu</div><ol class="done">${v.s.map((s,n)=>`<li class="${n<T.d.length?'on':''}">${n<T.d.length?esc(nm(s)):'&nbsp;'}</li>`).join('')}</ol><div class="choices">${T.o.filter(o=>!T.d.includes(o)).map(o=>`<div class="chw"><button class="ch${T.last===o?' no':''}" data-o="${o}"><b>?</b>${ikS(v.s[o])}<span>${esc(nm(v.s[o]))}</span></button>${sayB(nm(v.s[o]),'langkah')}</div>`).join('')}</div>`;
+if(v.k==='a'){const cur=T.o[T.d.length];body=`<div class="tag">Asingkan · ${Math.min(T.d.length+1,v.i.length)} daripada ${v.i.length}</div>${T.ok?'':`<div class="itemw"><div class="item pop">${ikS(v.i[cur][0])}${esc(v.i[cur][0])}</div>${sayB(v.i[cur][0],'benda')}</div><div class="bins">${v.b.map((x,n)=>`<button class="bin" data-b="${n}">${binSvg(n)}<span>${esc(x)}</span></button>`).join('')}</div>`}<div class="sorted">${v.b.map((x,n)=>`<div><strong>${esc(x)}</strong>${T.d.filter(o=>v.i[o][1]===n).map(o=>`<span>${esc(v.i[o][0])}</span>`).join('')}</div>`).join('')}</div>`}
+app.innerHTML=`<div class="game"><div class="pic">${scene(R.i)}<div class="cap"><div class="time">Babak ${R.i+1} daripada ${CS().length} · ${esc(b.t)}</div><h2>${esc(b.h)}</h2></div></div><div class="panel">${qb}${body}<div id="fb"></div></div></div>`;
+document.getElementById('say').onclick=()=>speak(nm(v.q)+(v.k==='p'?'. '+T.o.map((o,n)=>'ABC'[n]+'. '+v.c[o][0]).join('. '):v.k==='a'&&!T.ok?'. '+v.i[T.o[T.d.length]][0]:''));
+const rk=(S.cs||0)+'-'+R.i+'-'+R.pick[R.i]+'-'+(S.who||'');if(SND().r&&!T.ok&&!T.msg&&lastRead!==rk){lastRead=rk;setTimeout(()=>document.getElementById('say')?.click(),350)}
+app.querySelectorAll('.ch[data-o]').forEach(x=>x.onclick=()=>act(+x.dataset.o));
+app.querySelectorAll('.bin').forEach(x=>x.onclick=()=>act(+x.dataset.b));
+app.querySelectorAll('[data-say]').forEach(x=>x.onclick=e=>{e.stopPropagation();speak(x.dataset.say)});
+if(T.ok)praise(v);else if(T.msg)advise(T.msg)}
+function act(o){const R=S.runs[S.cs||0],v=CS()[R.i].v[R.pick[R.i]],T=R.st;if(T.ok)return;let msg=null;
+if(v.k==='p'){if(T.w.includes(o))return;if(v.c[o][1])T.ok=true;else{T.w.push(o);T.m++;msg=v.c[o][2]}}
+if(v.k==='u'){if(o===T.d.length){T.d.push(o);T.last=null;T.msg=null;if(T.d.length===v.s.length)T.ok=true}else{T.m++;T.last=o;msg=`Belum lagi "${v.s[o]}". ${v.hint}`}}
+if(v.k==='a'){const cur=T.o[T.d.length];if(v.i[cur][1]===o){T.d.push(cur);T.msg=null;if(T.d.length===v.i.length)T.ok=true}else{T.m++;msg=`${v.i[cur][0]} bukan di situ. ${v.hint}`}}
+if(msg){T.msg=msg;save();play();sfx('no');if(SND().r)speak(nm(msg)+' Jom cuba lagi!');return}
+if(T.ok){const n=v.k==='p'?Math.max(1,3-T.m):T.m===0?3:T.m<=2?2:1;R.stars[R.i]=n;const sb=CS()[R.i].src,id=sb?sid(sb[0],sb[1],sb[2]):sid(S.cs||0,R.i,R.pick[R.i]);if(!S.stk[id]){S.stk[id]=1;R.news.push(v.st)}S.life=(S.life||0)+n;T.msg=null;save();play();burst();sfx('ok');setTimeout(()=>{const nb=document.getElementById('next');if(nb){const r=nb.getBoundingClientRect();if(r.bottom>innerHeight-10||r.top<0)nb.scrollIntoView({behavior:'smooth',block:'center'})}},450);if(R.news.length&&R.news[R.news.length-1]===v.st)sfx('stk');if(SND().r)speak('Betul! '+nm(v.ok));return}
+save();play()}
+function burst(){const p=document.querySelector('.pic');if(!p)return;const d=document.createElement('div');d.className='burst';d.innerHTML=[...Array(12)].map((_,j)=>{const a=j/12*Math.PI*2,r=110+(j%3)*40;return starSvg(true).replace('<svg',`<svg style="--dx:${Math.round(Math.cos(a)*r)}px;--dy:${Math.round(Math.sin(a)*r*.7)}px"`)}).join('');p.appendChild(d);setTimeout(()=>d.remove(),1300)}
+function advise(m){document.getElementById('fb').innerHTML=`<div class="nur pop">${nurSvg}<p><strong>Kak Nur</strong>Hmm, cuba fikir lagi ya. ${esc(nm(m))} Jom cuba lagi!</p></div>`}
+function praise(v){const R=S.runs[S.cs||0],n=R.stars[R.i]||1;document.getElementById('fb').innerHTML=`<div class="nur happy pop">${nurSvg}<p><strong>Betul, ${esc(S.who)}!</strong>${esc(nm(v.ok))}</p></div>
+<div class="row"><div class="stars" aria-label="${n} bintang">${[1,2,3].map(k=>starSvg(k<=n)).join('')}</div><span class="sticker">Pelekat: ${esc(v.st)}</span></div>
+<button class="btn nextbtn" id="next">${R.i<CS().length-1?'Babak seterusnya':'Lihat laporan'}<span aria-hidden="true">➜</span></button><div style="text-align:center"><button class="linkbtn rehat" id="rehat">Simpan dan rehat dulu</button></div>`;
+document.getElementById('next').onclick=()=>{if(R.i<CS().length-1)R.i++;else R.done=true;R.st=null;save();if(!R.done&&habis()){go('home');rehatModal();return}R.done?go('end'):go('play')};
+document.getElementById('rehat').onclick=()=>{if(R.i<CS().length-1)R.i++;else R.done=true;R.st=null;go(R.done?'end':'home')}}
+function binSvg(n){return n===0?`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M12 18 h36 l-4 36 h-28z" fill="#3a9d5d"/><rect x="8" y="12" width="44" height="8" rx="3" fill="#2e7d4a"/><path d="M24 34 l6 -8 l6 8 M30 26 v16" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`:`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M12 18 h36 l-4 36 h-28z" fill="#5aa0e6"/><rect x="8" y="12" width="44" height="8" rx="3" fill="#2b6cb0"/><rect x="22" y="30" width="16" height="12" rx="3" fill="#fff"/></svg>`}
+function scene(i){const sc=CS()[i],k=SKY[sc.sky];return `<svg viewBox="0 0 400 260" role="img" aria-label="${esc(sc.h)}"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${k[0]}"/><stop offset="1" stop-color="${k[1]}"/></linearGradient></defs>${P[sc.prop](sc.sky)}${kid(KX[sc.prop],112,.95,sc.school)}</svg>`}
+function end(){if(SERIES[S.cs||0].demo)return demoEnd();const R=S.runs[S.cs||0];sfx('end');bg(5);head();const tot=runStars(),low=CS().map((s,j)=>[s,R.stars[j]||0]).filter(x=>x[1]<3),nx=DECOR.find(d=>(S.life||0)<d[0]),got=DECOR.filter(d=>(S.life||0)>=d[0]&&(R.life0??((S.life||0)-tot))<d[0]);
+app.innerHTML=`<section class="start pop"><h2>Syabas, ${esc(S.who)}! Hari yang baik selesai.</h2><p>Laporan Hari Baik</p>
+<div class="row" style="margin:0 0 8px"><div class="stars">${starSvg(true)}</div><span style="font:800 34px 'Baloo 2',sans-serif">${tot} / ${CS().length*3} bintang</span></div>
+<div class="book">${CS().map((s,j)=>`<div class="${(R.stars[j]||0)<3?'low':''}">${esc(s.h)}<br><span style="font-weight:600">${R.stars[j]||0} bintang</span></div>`).join('')}</div>
+<p>${R.news.length?`Pelekat baharu: ${R.news.map(esc).join(', ')}.`:'Tiada pelekat baharu kali ini.'} Buku Pelekat: ${stkCount(S)}/${NSTK}.</p>
+<p>${got.length?`Hiasan bilik baharu dibuka: ${got.map(d=>esc(d[1])).join(', ')}!`:nx?`${nx[0]-(S.life||0)} bintang lagi untuk buka ${esc(nx[1])}.`:''}</p>
+<p class="note">${low.length?`Babak untuk dibincang: ${low.map(x=>esc(x[0].h)).join(', ')}.`:'Semua babak betul pada cubaan pertama!'}</p>
+${ortuMinit(CS(),R,SERIES[S.cs||0].n,hantarEmel(CS(),R,SERIES[S.cs||0].n,got.map(d=>d[1]).join(', ')))}
+<div class="row"><button class="btn" id="home">Pergi ke bilik</button></div></section>`;
+pasangWa(CS(),R,SERIES[S.cs||0].n);document.getElementById('home').onclick=()=>{S.runs[S.cs||0]=null;go('home')}}
+const boot=d=>{if(d&&Array.isArray(d.p))DB=d;render()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
