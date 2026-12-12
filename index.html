@@ -1046,7 +1046,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 // Bunyi: WebAudio, tiada fail luar
 const SND=()=>DB.snd||(DB.snd={m:1,f:1,r:1});
 let AC=null,musT=null,musStep=0,musG=null;
-function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();musG=AC.createGain();musG.gain.value=.05;musG.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();musG=AC.createGain();musG.gain.value=.17;musG.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}
 function tone(f,t0,d,v,type,dest){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(dest||a.destination);o.start(t0);o.stop(t0+d+.05)}
 const NT=n=>440*Math.pow(2,(n-69)/12);
 function sfx(k){if(!SND().f)return;const a=ac();if(!a)return;const t=a.currentTime+.01;
@@ -1081,7 +1081,7 @@ if(k===6&&bar%2===1)loceng(mnot(ch[3])+12,t,.08);
 musN++;if(musN>=8*8*2){musN=0;musI=(musI+1)%LAGU.length}
 return e}
 function musJadual(){const a=AC;if(!a||!SND().m)return;
-const cakap=sAud&&!sAud.paused;musG.gain.setTargetAtTime(cakap?.022:.055,a.currentTime,.25);
+const cakap=sAud&&!sAud.paused;musG.gain.setTargetAtTime(cakap?.07:.17,a.currentTime,.25);
 if(musL<a.currentTime)musL=a.currentTime+.06;
 while(musL<a.currentTime+.3)musL+=musLangkah(musL)}
 function musSync(){if(SND().m&&AC){if(!musT){musL=0;musT=setInterval(musJadual,90)}}else if(musT){clearInterval(musT);musT=null}}
