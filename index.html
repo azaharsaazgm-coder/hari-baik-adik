@@ -816,22 +816,44 @@ const SKY=[['#ffc9a0','#ffecd6','#ffb36b'],['#bfe4ff','#eaf6ff','#ffd56b'],['#7c
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const starSvg=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${on?'#ffc531':'none'}" stroke="${on?'#c98a00':'#9aa1b8'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 const AV=[{g:0,skin:'#f1c7a0',hair:'#2a1d17',pj:['#9fd0ff','#5aa0e6'],cap:0},{g:0,skin:'#c98f62',hair:'#111',pj:['#b8e6a8','#5aa957'],cap:1},{g:1,skin:'#f1c7a0',tud:'#f2f2f2',pj:['#ffb4c8','#ff8fae']},{g:1,skin:'#c98f62',tud:'#ff8fb3',pj:['#d9c2ff','#9f7ae0']}];
-function fig(x,y,s,o){const g=o.skirt;return `<g transform="translate(${x},${y}) scale(${s})">
-<ellipse cx="0" cy="98" rx="26" ry="5" fill="#000" opacity=".12"/>
-<rect x="-14" y="62" width="11" height="34" rx="5" fill="${g?o.skin:o.bot}"/><rect x="3" y="62" width="11" height="34" rx="5" fill="${g?o.skin:o.bot}"/>
-${g?`<path d="M-24 30 Q0 22 24 30 L28 ${o.long?94:84} Q0 ${o.long?100:92} -28 ${o.long?94:84}Z" fill="${o.bot}"/>`:''}
-<rect x="-20" y="24" width="40" height="${g?34:44}" rx="12" fill="${o.top}" stroke="#d9dce8" stroke-width="1"/>
-<rect x="-30" y="28" width="11" height="30" rx="5" fill="${o.top}" stroke="#d9dce8" ${o.wave?'transform="rotate(150 -24 30)"':''}/><rect x="19" y="28" width="11" height="30" rx="5" fill="${o.top}" stroke="#d9dce8"/>
-${o.head==='tud'?`<path d="M-24 2 Q-24 -26 0 -26 Q24 -26 24 2 L26 34 Q0 42 -26 34Z" fill="${o.hc}" stroke="#d0d4e2"/>`:''}
-<circle cx="0" cy="2" r="19" fill="${o.skin}"/>
-${o.head==='hair'||o.head==='cap'||o.head==='kop'?`<path d="M-19 0 Q-18 -20 0 -20 Q18 -20 19 0 Q10 -9 0 -9 Q-10 -9 -19 0Z" fill="${o.hc}"/>`:''}
-${o.head==='kop'?`<path d="M-17 -8 Q-17 -24 0 -24 Q17 -24 17 -8Z" fill="#fff" stroke="#d0d4e2"/><rect x="-18" y="-10" width="36" height="5" rx="2" fill="#fff" stroke="#d0d4e2"/>`:''}${o.beard?`<path d="M-14 10 Q0 34 14 10 Q8 18 0 18 Q-8 18 -14 10Z" fill="#f2f2f2"/>`:''}${o.head==='cap'?`<path d="M-17 -8 Q-17 -24 0 -24 Q17 -24 17 -8Z" fill="#1d2440"/><rect x="-18" y="-10" width="36" height="5" rx="2" fill="#1d2440"/>`:''}
-${o.head==='pig'?`<path d="M-19 2 Q-18 -20 0 -20 Q18 -20 19 2 Q10 -8 0 -8 Q-10 -8 -19 2Z" fill="${o.hc}"/><circle cx="-21" cy="-4" r="7" fill="${o.hc}"/><circle cx="21" cy="-4" r="7" fill="${o.hc}"/><circle cx="-17" cy="-9" r="2.5" fill="#e0625a"/><circle cx="17" cy="-9" r="2.5" fill="#e0625a"/>`:''}
-${o.sleep?`<path d="M-10 3 q3 3 6 0 M4 3 q3 3 6 0" stroke="#1d2440" stroke-width="2" fill="none"/>`:`<circle cx="-7" cy="3" r="2.4" fill="#1d2440"/><circle cx="7" cy="3" r="2.4" fill="#1d2440"/>`}
-${o.glasses?`<circle cx="-7" cy="3" r="6" fill="none" stroke="#6b5a4a" stroke-width="1.6"/><circle cx="7" cy="3" r="6" fill="none" stroke="#6b5a4a" stroke-width="1.6"/><path d="M-1 3h2" stroke="#6b5a4a" stroke-width="1.6"/>`:''}
-${o.mus?`<path d="M-7 9 q7 -3 14 0" stroke="#1d2440" stroke-width="2.5" fill="none"/>`:''}
-<path d="M-6 ${o.mus?12:10} Q0 ${o.mus?16:15} 6 ${o.mus?12:10}" stroke="#1d2440" stroke-width="2" fill="none" stroke-linecap="round"/>
-<circle cx="-12" cy="9" r="3" fill="#ff9aa2" opacity=".6"/><circle cx="12" cy="9" r="3" fill="#ff9aa2" opacity=".6"/>
+function shade(c,k){if(c.length===4)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
+function fig(x,y,s,o){const g=o.skirt,sk=o.skin,skD=shade(sk,-.14),tp=o.top,tpD=shade(tp,-.12),bt=o.bot,btD=shade(bt,-.15),hc=o.hc||'#2a1d17',hcL=shade(hc,.25);
+const shoe='#3b3f55',ink='#2a2230',capC=(o.head==='cap'&&!/^#(1a1a1a|111|111111)$/.test(hc))?hc:'#1d2440';
+const legC=g?(o.long?bt:sk):bt;
+const eyes=o.sleep?`<path d="M-11 1 q3.5 3 7 0 M4 1 q3.5 3 7 0" stroke="${ink}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`:
+`<ellipse cx="-7" cy="1" rx="3.4" ry="3.9" fill="#fff"/><ellipse cx="7" cy="1" rx="3.4" ry="3.9" fill="#fff"/>
+<circle cx="-6.6" cy="1.6" r="2.5" fill="#4a2f22"/><circle cx="7.4" cy="1.6" r="2.5" fill="#4a2f22"/><circle cx="-6.6" cy="1.6" r="1.2" fill="${ink}"/><circle cx="7.4" cy="1.6" r="1.2" fill="${ink}"/>
+<circle cx="-5.6" cy=".4" r=".9" fill="#fff"/><circle cx="8.4" cy=".4" r=".9" fill="#fff"/>`;
+return `<g transform="translate(${x},${y}) scale(${s})">
+<ellipse cx="0" cy="98" rx="24" ry="4.5" fill="#000" opacity=".13"/>
+<rect x="-11.5" y="62" width="9.5" height="31" rx="4.5" fill="${legC}"/><rect x="2" y="62" width="9.5" height="31" rx="4.5" fill="${legC}"/>
+${!g?`<rect x="-1" y="62" width="2" height="22" fill="${btD}" opacity=".5"/>`:''}
+<path d="M-14 91 h12 q2 0 2 3 v2 h-15 q-2 0 -2-2 q0-3 3-3Z" fill="${shoe}"/><path d="M2 91 h12 q3 0 3 3 q0 2 -2 2 h-15 v-2 q0-3 2-3Z" fill="${shoe}"/>
+${g?`<path d="M-21 30 Q0 24 21 30 L26 ${o.long?92:80} Q0 ${o.long?97:86} -26 ${o.long?92:80}Z" fill="${bt}"/><path d="M0 34 L4 ${o.long?95:84} L-4 ${o.long?95:84}Z" fill="${btD}" opacity=".35"/>`:''}
+<path d="M-18 26 Q-18 22 -12 21 L12 21 Q18 22 18 26 L19 ${g?58:64} Q0 ${g?61:67} -19 ${g?58:64}Z" fill="${tp}"/>
+<path d="M-18 26 Q-18 22 -12 21 L-6 21 L-8 ${g?60:66} Q-14 ${g?60:65} -19 ${g?58:64}Z" fill="${tpD}" opacity=".55"/>
+${!g?`<rect x="-19" y="${58}" width="38" height="6" rx="2" fill="${btD}"/>`:''}
+<path d="M-6 21 Q0 27 6 21" fill="none" stroke="${tpD}" stroke-width="2"/>
+<g ${o.wave?'transform="rotate(150 -17 26)"':''}><path d="M-18 25 Q-26 28 -27 40 L-28 52 Q-23 55 -20 52 L-18 38Z" fill="${tp}"/><circle cx="-24" cy="55" r="4.2" fill="${sk}"/></g>
+<path d="M18 25 Q26 28 27 40 L28 52 Q23 55 20 52 L18 38Z" fill="${tpD}"/><circle cx="24" cy="55" r="4.2" fill="${sk}"/>
+<rect x="-4.5" y="13" width="9" height="10" rx="3" fill="${skD}"/>
+${o.head==='tud'?`<path d="M-22 0 Q-23 -27 0 -27 Q23 -27 22 0 Q25 18 22 30 Q0 40 -22 30 Q-25 18 -22 0Z" fill="${hc}"/><path d="M-22 0 Q-23 -27 0 -27 Q-14 -18 -16 4 Q-17 20 -20 29 Q-25 18 -22 0Z" fill="${shade(hc,-.08)}"/>`:''}
+${g&&o.head==='hair'?`<path d="M-18 -2 Q-21 -21 0 -21 Q21 -21 18 -2 L20 26 Q10 31 0 29 Q-10 31 -20 26Z" fill="${hc}"/>`:''}
+${o.head!=='tud'?`<ellipse cx="-16.5" cy="3" rx="3.2" ry="4.2" fill="${skD}"/><ellipse cx="16.5" cy="3" rx="3.2" ry="4.2" fill="${skD}"/>`:''}
+<ellipse cx="0" cy="1" rx="16" ry="17.5" fill="${sk}"/>
+${o.head==='tud'?`<path d="M-17 -3 Q-16 -19 0 -19 Q16 -19 17 -3 Q9 -12 0 -12 Q-9 -12 -17 -3Z" fill="${hc}"/><path d="M-15 16 Q0 26 15 16 L17 22 Q0 31 -17 22Z" fill="${hc}"/>`:''}
+${o.head==='hair'||o.head==='cap'||o.head==='kop'?`<path d="M-17 2 Q-19 -18 -2 -19 Q16 -20 17 0 Q14 -6 12 -8 Q8 -4 2 -9 Q-2 -4 -8 -8 Q-12 -4 -17 2Z" fill="${hc}"/><path d="M-10 -15 Q-2 -18 6 -16" stroke="${hcL}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>`:''}
+${o.head==='pig'?`<path d="M-17 4 Q-19 -19 0 -19 Q19 -19 17 4 Q12 -6 6 -9 Q0 -5 -6 -9 Q-12 -6 -17 4Z" fill="${hc}"/><circle cx="-19" cy="-6" r="6.5" fill="${hc}"/><circle cx="19" cy="-6" r="6.5" fill="${hc}"/><circle cx="-15" cy="-10" r="2.3" fill="#e0625a"/><circle cx="15" cy="-10" r="2.3" fill="#e0625a"/>`:''}
+${o.head==='kop'?`<path d="M-16 -8 Q-16 -23 0 -23 Q16 -23 16 -8Z" fill="#fff" stroke="#d0d4e2"/><path d="M-15 -14 Q0 -17 15 -14" stroke="#e3e6ef" stroke-width="1.2" fill="none"/><rect x="-17" y="-10" width="34" height="4.5" rx="2" fill="#fff" stroke="#d0d4e2"/>`:''}
+${o.head==='cap'?`<path d="M-16 -7 Q-16 -23 0 -23 Q16 -23 16 -7Z" fill="${capC}"/><path d="M-17 -8 Q0 -11 22 -6 Q20 -3 16 -4 L-17 -5Z" fill="${shade(capC,-.18)}"/><circle cx="0" cy="-22" r="1.6" fill="${shade(capC,-.18)}"/>`:''}
+${o.beard?`<path d="M-13 8 Q0 32 13 8 Q8 16 0 16 Q-8 16 -13 8Z" fill="#f2f2f2"/>`:''}
+<path d="M-11 -5.5 Q-7 -7.5 -3 -5.8 M3 -5.8 Q7 -7.5 11 -5.5" stroke="${o.head==='tud'?'#3a2a22':shade(hc,-.1)}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+${eyes}
+${o.glasses?`<circle cx="-7" cy="1.5" r="5.6" fill="none" stroke="#6b5a4a" stroke-width="1.4"/><circle cx="7" cy="1.5" r="5.6" fill="none" stroke="#6b5a4a" stroke-width="1.4"/><path d="M-1.4 1.5h2.8" stroke="#6b5a4a" stroke-width="1.4"/>`:''}
+<path d="M-1 4 Q0 7.5 1.6 7" stroke="${skD}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+${o.mus?`<path d="M-6.5 9.6 q6.5 -3 13 0" stroke="#3a2a22" stroke-width="2.2" fill="none" stroke-linecap="round"/>`:''}
+<path d="M-4.5 ${o.mus?12:10.5} Q0 ${o.mus?15:14.5} 4.5 ${o.mus?12:10.5}" stroke="#a5474a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<ellipse cx="-10.5" cy="8" rx="3.2" ry="2" fill="#ff8f97" opacity=".45"/><ellipse cx="10.5" cy="8" rx="3.2" ry="2" fill="#ff8f97" opacity=".45"/>
 </g>`}
 function kid(x,y,s,school,av){const A=AV[av??S.av??0];return fig(x,y,s,{skirt:A.g,skin:A.skin,top:school?'#ffffff':A.pj[0],bot:school?'#2b6cb0':A.pj[1],head:A.g?'tud':A.cap?'cap':'hair',hc:A.g?A.tud:A.hair})}
 const PPL={
@@ -984,7 +1006,7 @@ el.innerHTML=`<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" a
 <path d="M0 640 Q150 560 320 610 T660 590 T1000 600 T1200 580 V800 H0Z" fill="${night?'#24305e':'#a6d98f'}"/>
 ${[[70,0],[260,1],[520,0],[790,1],[1010,0],[1150,1]].map(([x,t],j)=>t?`<g transform="translate(${x},${600-(j%2)*14})"><rect x="-6" y="0" width="12" height="60" fill="${night?'#1c2550':'#6aa85a'}"/><circle cx="0" cy="-10" r="34" fill="${night?'#1f2a58':'#6fbf63'}"/><circle cx="-24" cy="6" r="22" fill="${night?'#1c2550':'#5fb058'}"/><circle cx="24" cy="4" r="22" fill="${night?'#222d5c':'#58a852'}"/></g>`:`<g transform="translate(${x},${596-(j%3)*10})"><rect x="-44" y="0" width="88" height="62" rx="4" fill="${night?'#2a3466':'#fff1d2'}"/><path d="M-58 4 L0 -40 L58 4z" fill="${night?'#1c2550':'#e0625a'}"/><rect x="-30" y="16" width="20" height="18" fill="${night?'#ffd56b':'#cdeaff'}" opacity="${night?.85:1}"/><rect x="10" y="16" width="20" height="18" fill="${night?'#ffd56b':'#cdeaff'}" opacity="${night?.85:1}"/></g>`).join('')}
 <path d="M0 700 Q200 650 420 690 T820 680 T1200 670 V800 H0Z" fill="${night?'#1a2147':'#7cc46b'}"/></svg>`}
-const nurSvg=`<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#ffd6e0"/><path d="M10 30 Q10 8 28 8 Q46 8 46 30 L48 50 Q28 58 8 50Z" fill="#c2185b"/><circle cx="28" cy="28" r="13" fill="#f1c7a0"/><circle cx="23" cy="27" r="1.8" fill="#1d2440"/><circle cx="33" cy="27" r="1.8" fill="#1d2440"/><path d="M23 33 Q28 37 33 33" stroke="#1d2440" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+const nurSvg=`<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#ffd6e0"/><path d="M9 30 Q8 6 28 6 Q48 6 47 30 Q50 44 47 54 Q28 60 9 54 Q6 44 9 30Z" fill="#c2185b"/><path d="M9 30 Q8 6 28 6 Q16 12 15 30 Q14 44 12 55 Q6 44 9 30Z" fill="#a3134c"/><ellipse cx="28" cy="28" rx="12.5" ry="14" fill="#f1c7a0"/><path d="M15.5 24 Q16 12 28 12 Q40 12 40.5 24 Q34 17 28 17 Q22 17 15.5 24Z" fill="#c2185b"/><path d="M17 39 Q28 46 39 39 L41 44 Q28 52 15 44Z" fill="#c2185b"/><path d="M19.5 23.6 Q22.5 22 25.4 23.4 M30.6 23.4 Q33.5 22 36.5 23.6" stroke="#3a2a22" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="22.6" cy="28" rx="2.7" ry="3.1" fill="#fff"/><ellipse cx="33.4" cy="28" rx="2.7" ry="3.1" fill="#fff"/><circle cx="22.9" cy="28.5" r="2" fill="#4a2f22"/><circle cx="33.7" cy="28.5" r="2" fill="#4a2f22"/><circle cx="23.6" cy="27.6" r=".75" fill="#fff"/><circle cx="34.4" cy="27.6" r=".75" fill="#fff"/><path d="M27.3 30.6 Q28 33 29.3 32.6" stroke="#d9a07a" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M24.4 35 Q28 38.4 31.6 35" stroke="#a5474a" stroke-width="1.5" fill="none" stroke-linecap="round"/><ellipse cx="19.8" cy="33" rx="2.4" ry="1.5" fill="#ff8f97" opacity=".45"/><ellipse cx="36.2" cy="33" rx="2.4" ry="1.5" fill="#ff8f97" opacity=".45"/></svg>`;
 const spk=`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
 const pecahAyat=t=>String(t).replace(/([?!])\.(\s|$)/g,'$1$2').split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
 const kunciAyat=t=>t.toLowerCase().replace(/[\s"'“”‘’]+/g,' ').replace(/[\s.!?,:;]+$/,'').trim();
