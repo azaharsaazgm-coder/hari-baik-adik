@@ -17,6 +17,8 @@
 body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--gelap);background:#fffdf7}
 a{color:inherit}
 .w{max-width:1040px;margin:0 auto;padding:0 20px}
+.banner{display:block;margin:22px auto 0;max-width:900px}.banner img{width:100%;height:auto;border-radius:22px;box-shadow:0 12px 34px rgba(29,36,64,.18);display:block}
+.video{text-align:center}.video video{width:100%;max-width:340px;border-radius:26px;border:7px solid var(--gelap);box-shadow:0 14px 40px rgba(29,36,64,.25);background:#000}
 header.atas{background:linear-gradient(180deg,#bfe4ff 0%,#e8f6ff 70%,#fffdf7 100%);padding:28px 0 40px;overflow:hidden}
 .jenama{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
 .jenama img{width:40px;height:40px;border-radius:10px}
@@ -87,6 +89,7 @@ footer a{color:#fff}
 <header class="atas">
  <div class="w">
   <div class="jenama"><img src="../ikon/ikon-192.png" alt=""> Hari Baik Adik</div>
+  <a class="banner jpromo" href="#harga"><img src="img/banner-promo.webp" srcset="img/banner-promo-kecil.webp 836w, img/banner-promo.webp 1672w" sizes="(max-width:940px) 100vw, 900px" width="1672" height="941" alt="Hari Baik Adik: harga promosi RM19.90 hingga 31 Disember 2026, RM29.90 mulai 1 Januari 2027" loading="eager"></a>
   <div class="hero">
    <div>
     <span class="label">Untuk anak 5 hingga 9 tahun</span>
@@ -105,6 +108,14 @@ footer a{color:#fff}
   </div>
  </div>
 </header>
+
+<section class="video jpromo" style="background:#fffdf7">
+ <div class="w">
+  <h2>Tonton 60 saat: macam ini anak bermain</h2>
+  <p class="intro">Rakaman sebenar game di telefon: Kak Nur membimbing, anak memilih, dan pilihan salah dibetulkan dengan lembut.</p>
+  <video controls playsinline preload="none" poster="img/promo-60s-poster.jpg" width="720" height="1560"><source src="img/promo-60s.mp4" type="video/mp4">Pelayar anda tidak menyokong video.</video>
+ </div>
+</section>
 
 <section class="masalah">
  <div class="w">
