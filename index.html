@@ -1050,11 +1050,36 @@ if(k==='no')[67,64].forEach((n,j)=>tone(NT(n),t+j*.16,.3,.1,'sine'));
 if(k==='tap')tone(NT(84),t,.08,.06,'sine');
 if(k==='stk')[88,91,96].forEach((n,j)=>tone(NT(n),t+.4+j*.07,.25,.07,'sine'));
 if(k==='end')[60,64,67,72,67,72,76].forEach((n,j)=>tone(NT(n),t+j*.13,.45,.13))}
-const MEL=[[72,76,79,76],[74,77,81,77],[72,76,79,84],[79,76,74,72],[69,72,76,72],[71,74,77,74],[72,76,79,76],[74,71,67,-1]];
-const BAS=[48,50,48,43,45,43,48,43];
-function musTick(){const a=AC;if(!a||!SND().m)return;const t=a.currentTime+.05,bar=MEL[Math.floor(musStep/4)%8],n=bar[musStep%4];
-if(n>0)tone(NT(n),t,.5,.5,'sine',musG);if(musStep%4===0)tone(NT(BAS[Math.floor(musStep/4)%8]),t,1.6,.6,'triangle',musG);musStep++}
-function musSync(){if(SND().m&&AC){if(!musT)musT=setInterval(musTick,420)}else if(musT){clearInterval(musT);musT=null}}
+// Muzik latar: 3 lagu ceria (marimba, loceng, pad lembut, bass, shaker), jadual tepat, suara Kak Nur diutamakan
+const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const mnot=s=>{const m=/^([A-G])(#|b)?(\d)$/.exec(s);return m?12*(+m[3]+1)+NN[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0):0};
+const CH={C:['C3','E4','G4','C5'],G:['G2','D4','G4','B4'],Am:['A2','E4','A4','C5'],F:['F2','F4','A4','C5'],Bb:['Bb2','F4','Bb4','D5'],Dm:['D3','F4','A4','D5'],Bm:['B2','D4','F#4','B4'],D:['D3','D4','F#4','A4'],Em:['E3','E4','G4','B4']};
+const LAGU=[
+{bpm:100,ch:['C','G','Am','F','C','G','F','C'],m:['E5 - G5 - E5 D5 C5 -','D5 - G4 - B4 C5 D5 -','E5 - A5 - G5 E5 C5 -','D5 - C5 A4 C5 - - -','E5 G5 C6 - B5 G5 E5 -','D5 - B4 D5 G5 - - -','A5 G5 F5 E5 D5 - C5 D5','E5 - D5 - C5 - - -']},
+{bpm:108,ch:['F','Bb','C','F','Dm','Bb','C','F'],m:['C5 F5 - A5 G5 F5 - C5','D5 - F5 - D5 C5 Bb4 -','E5 G5 - E5 C5 - E5 -','F5 - A5 - F5 - - -','D5 F5 A5 - G5 F5 D5 -','Bb4 D5 F5 - E5 D5 Bb4 -','C5 E5 G5 - A5 G5 E5 -','F5 - C5 - F5 - - -']},
+{bpm:90,ch:['G','Bm','C','D','G','Em','C','G'],m:['B4 - D5 - G5 - D5 -','F#5 - D5 - B4 - - -','E5 - G5 - C6 - G5 -','F#5 - A5 - F#5 - D5 -','G5 - B5 - A5 G5 D5 -','E5 - G5 - B5 - G5 -','A5 G5 E5 - D5 - A4 -','G4 - B4 - G4 - - -']}];
+let musI=0,musN=0,musL=0,musPus=0,noiseB=null;
+function env(g,t,v,a,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function osc(type,f,t,dur,v,a,d,dest,f2){const c=AC,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur*.8);env(g,t,v,a,d);o.connect(g);g.connect(dest||musG);o.start(t);o.stop(t+a+d+.05)}
+function marimba(n,t,v){const f=NT(n);osc('sine',f,t,.6,v,.004,.55);osc('sine',f*4,t,.1,v*.22,.002,.07);osc('sine',f*2,t,.3,v*.12,.003,.2)}
+function loceng(n,t,v){const f=NT(n);osc('sine',f,t,1.4,v,.003,1.3);osc('sine',f*2.76,t,.5,v*.25,.002,.45)}
+function pad(ns,t,dur,v){const c=AC,lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(musG);ns.forEach(n=>{[-4,4].forEach(dt=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=NT(mnot(n));o.detune.value=dt;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.35);g.gain.setValueAtTime(v,t+dur-.3);g.gain.linearRampToValueAtTime(0,t+dur+.2);o.connect(g);g.connect(lp);o.start(t);o.stop(t+dur+.3)})})}
+function bass(n,t,v){osc('triangle',NT(n),t,.4,v,.006,.38)}
+function shaker(t,v){const c=AC;if(!noiseB){noiseB=c.createBuffer(1,c.sampleRate*.08,c.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=c.createBufferSource(),hp=c.createBiquadFilter(),g=c.createGain();s.buffer=noiseB;hp.type='highpass';hp.frequency.value=6500;env(g,t,v,.003,.05);s.connect(hp);hp.connect(g);g.connect(musG);s.start(t);s.stop(t+.08)}
+function dum(t,v){osc('sine',110,t,.14,v,.003,.16,null,45)}
+function musLangkah(t){const L=LAGU[musI],bar=Math.floor(musN/8),k=musN%8,b=bar%8,ch=CH[L.ch[b]],tok=L.m[b].split(' ')[k],e=60/L.bpm/2;
+if(k===0){pad(ch.slice(1,3),t,e*8,.07);bass(mnot(ch[0]),t,.32);dum(t,.22)}
+if(k===4){bass(mnot(ch[0])+7,t,.24);dum(t,.12)}
+if(k%2===1)shaker(t,.05);
+if(tok&&tok!=='-')marimba(mnot(tok),t,.3);
+if(k===6&&bar%2===1)loceng(mnot(ch[3])+12,t,.08);
+musN++;if(musN>=8*8*2){musN=0;musI=(musI+1)%LAGU.length}
+return e}
+function musJadual(){const a=AC;if(!a||!SND().m)return;
+const cakap=sAud&&!sAud.paused;musG.gain.setTargetAtTime(cakap?.022:.055,a.currentTime,.25);
+if(musL<a.currentTime)musL=a.currentTime+.06;
+while(musL<a.currentTime+.3)musL+=musLangkah(musL)}
+function musSync(){if(SND().m&&AC){if(!musT){musL=0;musT=setInterval(musJadual,90)}}else if(musT){clearInterval(musT);musT=null}}
 function ctlPaint(){const o=SND();[['tMus','m'],['tSfx','f'],['tRead','r']].forEach(([id,k])=>{const b=document.getElementById(id);if(b){b.classList.toggle('off',!o[k]);b.setAttribute('aria-pressed',o[k]?'true':'false')}})}
 [['tMus','m'],['tSfx','f'],['tRead','r']].forEach(([id,k])=>{const b=document.getElementById(id);if(b)b.onclick=()=>{const o=SND();o[k]=o[k]?0:1;save();ac();musSync();ctlPaint();if(k==='r'&&!o.r)senyap()}});
 document.addEventListener('pointerdown',e=>{if(!AC){ac();musSync()}if(e.target.closest('button'))sfx('tap')},true);
